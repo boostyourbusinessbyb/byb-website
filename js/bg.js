@@ -2,7 +2,7 @@
 // Picked by <html data-bg="...">. Other values (glow, network, none...) are handled by CSS / main.js.
 (function () {
   var root = document.documentElement;
-  var MODES = { circuit: 1, waves: 1, particles: 1, warp: 1, beams: 1, mesh: 1, hyper: 1, warp2: 1, warp3: 1, warp4: 1, warp5: 1, spiral: 1, galaxy: 1, layers: 1, wormhole: 1 };
+  var MODES = { circuit: 1, waves: 1, particles: 1, warp: 1, beams: 1, mesh: 1, hyper: 1, warp2: 1, warp3: 1, warp4: 1, warp5: 1, spiral: 1, galaxy: 1, nebula: 1, blackhole: 1, layers: 1, wormhole: 1 };
   var c = document.createElement("canvas"); c.id = "fx"; c.setAttribute("aria-hidden", "true");
   document.body.insertBefore(c, document.body.firstChild);
   var x = c.getContext("2d"), W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -294,8 +294,58 @@
     });
   }
 
-  var INIT = { circuit: initCircuit, waves: initWaves, particles: initParticles, warp: initWarp, beams: initBeams, mesh: initMesh, hyper: initHyper, warp2: initWarpV, warp3: initWarpV, warp4: initWarpV, warp5: initWarpV, spiral: initSpiral, galaxy: initGalaxy, layers: initLayers, wormhole: initWormhole };
-  var DRAW = { circuit: drawCircuit, waves: drawWaves, particles: drawParticles, warp: drawWarp, beams: drawBeams, mesh: drawMesh, hyper: drawHyper, warp2: drawWarpV, warp3: drawWarpV, warp4: drawWarpV, warp5: drawWarpV, spiral: drawSpiral, galaxy: drawGalaxy, layers: drawLayers, wormhole: drawWormhole };
+
+  /* Nebula galaxy: the galaxy wrapped in glowing blue gas clouds that turn with it */
+  function initNebula() {
+    initGalaxy();
+    var n = document.createElement("canvas"), sz = 512; n.width = n.height = sz; var g = n.getContext("2d");
+    for (var i = 0; i < 70; i++) {
+      var arm = i % 3, r = Math.pow(Math.random(), .8) * .48, a = arm * 2.094 + r * 11 + rnd(-.4, .4);
+      var px = sz / 2 + Math.cos(a) * r * sz, py = sz / 2 + Math.sin(a) * r * sz, rad = rnd(25, 80);
+      var cols = ["45,140,255", "91,91,255", "124,196,255", "30,58,138"], cc = cols[i % 4];
+      var gr = g.createRadialGradient(px, py, 0, px, py, rad); gr.addColorStop(0, "rgba(" + cc + ",.22)"); gr.addColorStop(1, "rgba(" + cc + ",0)");
+      g.fillStyle = gr; g.fillRect(px - rad, py - rad, rad * 2, rad * 2);
+    }
+    S.neb = n;
+  }
+  function drawNebula(dt) {
+    var c = [W / 2, H * .48], sp = Math.min(1, scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight));
+    var zoom = Math.max(W, H) * (.45 + sp * .9), tilt = .38 + sp * .5 + (my > 0 ? (my / H - .5) * .3 : 0);
+    x.save(); x.translate(c[0], c[1]); x.scale(1, tilt); x.rotate(S.rot * 1.1);
+    x.globalCompositeOperation = light() ? "source-over" : "lighter";
+    x.drawImage(S.neb, -zoom * 1.05, -zoom * 1.05, zoom * 2.1, zoom * 2.1);
+    x.restore(); x.globalCompositeOperation = "source-over";
+    drawGalaxy(dt);
+  }
+
+  /* Black hole: stars spin around a dark centre and get pulled in; scrolling spins it faster */
+  function initBlackhole() { S.s = []; for (var i = 0; i < 900; i++) S.s.push(newOrb(true)); }
+  function newOrb(any) { return { r: any ? rnd(.12, 1.3) : rnd(1, 1.35), a: rnd(0, 6.3), b: rnd(.3, 1), h: Math.random() }; }
+  function drawBlackhole(dt) {
+    var L = light(), sp = Math.min(1, scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight));
+    var cx = W / 2 + (mx > 0 ? (mx - W / 2) * .05 : 0), cy = H * .46 + (my > 0 ? (my - H / 2) * .05 : 0), R = Math.min(W, H) * (.42 + sp * .35);
+    var tilt = .32 + .18 * Math.sin(sp * 3.14);
+    var hz = R * .11;
+    var g = x.createRadialGradient(cx, cy, hz * .8, cx, cy, R * 1.1);
+    g.addColorStop(0, "rgba(124,196,255,.45)"); g.addColorStop(.12, "rgba(45,140,255,.25)"); g.addColorStop(.5, "rgba(30,58,138,.08)"); g.addColorStop(1, "rgba(45,140,255,0)");
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    x.lineCap = "round";
+    S.s.forEach(function (s, i) {
+      var w = (.35 + boost * .6) * sdir / Math.pow(Math.max(s.r, .12), 1.5);
+      var a0 = s.a; s.a += w * dt; s.r -= dt * (.012 + boost * .03) / Math.max(s.r, .2);
+      if (s.r < .11) { S.s[i] = newOrb(false); return; }
+      var x0 = cx + Math.cos(a0) * s.r * R, y0 = cy + Math.sin(a0) * s.r * R * tilt, x1 = cx + Math.cos(s.a) * s.r * R, y1 = cy + Math.sin(s.a) * s.r * R * tilt;
+      var near = Math.max(0, 1 - s.r), al = Math.min(1, s.b * (.35 + near * 1.2));
+      x.strokeStyle = L ? "rgba(30,110,240," + al * .8 + ")" : (s.h < .5 ? "rgba(255,255,255," + al + ")" : "rgba(124,196,255," + al + ")");
+      x.lineWidth = (.8 + near * 2) * dpr; x.beginPath(); x.moveTo(x0, y0); x.lineTo(x1, y1); x.stroke();
+    });
+    x.fillStyle = L ? "#0B0C0F" : "#000"; x.shadowColor = "#2D8CFF"; x.shadowBlur = 40 * dpr;
+    x.beginPath(); x.ellipse(cx, cy, hz, hz, 0, 0, 6.3); x.fill(); x.shadowBlur = 0;
+    x.strokeStyle = "rgba(160,215,255,.85)"; x.lineWidth = 1.5 * dpr; x.beginPath(); x.ellipse(cx, cy, hz * 1.08, hz * 1.08, 0, 0, 6.3); x.stroke();
+  }
+
+  var INIT = { circuit: initCircuit, waves: initWaves, particles: initParticles, warp: initWarp, beams: initBeams, mesh: initMesh, hyper: initHyper, warp2: initWarpV, warp3: initWarpV, warp4: initWarpV, warp5: initWarpV, spiral: initSpiral, galaxy: initGalaxy, nebula: initNebula, blackhole: initBlackhole, layers: initLayers, wormhole: initWormhole };
+  var DRAW = { circuit: drawCircuit, waves: drawWaves, particles: drawParticles, warp: drawWarp, beams: drawBeams, mesh: drawMesh, hyper: drawHyper, warp2: drawWarpV, warp3: drawWarpV, warp4: drawWarpV, warp5: drawWarpV, spiral: drawSpiral, galaxy: drawGalaxy, nebula: drawNebula, blackhole: drawBlackhole, layers: drawLayers, wormhole: drawWormhole };
   function frame(now) {
     var dt = last ? Math.min((now - last) / 1000, .05) : 0; last = now;
     var m = root.dataset.bg;

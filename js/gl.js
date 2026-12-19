@@ -3,7 +3,8 @@
 // morph: a 3D cloud of light that changes shape from section to section.
 (function () {
   var root = document.documentElement;
-  var MODES = { liquid: 1, tunnel: 1, morph: 1 };
+  var MODES = { liquid: 1, silk: 1, tunnel: 1, morph: 1, morph2: 1, morph3: 1 };
+  var POINTS = { morph: 1, morph2: 1, morph3: 1 };
   var c = document.createElement("canvas"); c.id = "gl"; c.setAttribute("aria-hidden", "true");
   document.body.insertBefore(c, document.body.firstChild);
   var gl = c.getContext("webgl", { antialias: false, alpha: false, premultipliedAlpha: false, powerPreference: "high-performance" });
@@ -15,8 +16,8 @@
 
   var W, H, scale = 1;
   function size() {
-    var frag = mode !== "morph";
-    scale = frag ? Math.min(window.devicePixelRatio || 1, 1) * (innerWidth > 900 ? .6 : .75) : Math.min(window.devicePixelRatio || 1, 1.5);
+    var frag = !POINTS[mode];
+    scale = frag ? Math.min(window.devicePixelRatio || 1, 1) * (innerWidth > 900 ? .42 : .55) : Math.min(window.devicePixelRatio || 1, 1.5);
     W = c.width = Math.round(innerWidth * scale); H = c.height = Math.round(innerHeight * scale);
     gl.viewport(0, 0, W, H);
   }
@@ -30,7 +31,7 @@
   var LIQUID = HEAD + [
     "float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}",
     "float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}",
-    "float fbm(vec2 p){float v=0.,a=.5;mat2 r=mat2(.8,.6,-.6,.8);for(int i=0;i<5;i++){v+=a*n(p);p=r*p*2.02;a*=.5;}return v;}",
+    "float fbm(vec2 p){float v=0.,a=.5;mat2 r=mat2(.8,.6,-.6,.8);for(int i=0;i<4;i++){v+=a*n(p);p=r*p*2.02;a*=.5;}return v;}",
     "void main(){vec2 uv=(gl_FragCoord.xy-.5*R)/R.y;",
     " float a=S*3.14159*1.2+T*.03;uv=mat2(cos(a),-sin(a),sin(a),cos(a))*uv;uv*=1.6-S*.6;",
     " vec2 m=(M-.5)*vec2(R.x/R.y,1.);vec2 d=uv-m;uv+=d*.25*exp(-dot(d,d)*6.);",
@@ -90,15 +91,87 @@
   ].join("\n");
   var MORPH_FS = "precision highp float;varying float vA;void main(){vec2 d=gl_PointCoord-.5;float r=length(d);if(r>.5)discard;float g=exp(-r*r*18.);gl_FragColor=vec4(mix(vec3(.15,.5,1.),vec3(.8,.93,1.),g*.7)*g*vA,1.);}";
 
+
+  var SILK = HEAD + [
+    "void main(){vec2 uv=(gl_FragCoord.xy-.5*R)/R.y;",
+    " float a=S*3.14159+T*.02;uv=mat2(cos(a),-sin(a),sin(a),cos(a))*uv;uv*=1.4-S*.5;",
+    " vec2 m=(M-.5)*vec2(R.x/R.y,1.);vec2 d=uv-m;uv+=d*.3*exp(-dot(d,d)*5.);",
+    " float t=T*.25+S*5.+V*.5;vec2 p=uv*2.2;",
+    " for(int i=1;i<6;i++){float fi=float(i);p.x+=.55/fi*sin(fi*p.y+t+.3*fi)+.6;p.y+=.55/fi*cos(fi*p.x+t*.8+.5*fi)-.4;}",
+    " float v=.5+.5*sin(p.x+p.y);float e=pow(1.-abs(sin(p.x*1.3-p.y*.7)),6.);",
+    " vec3 col=mix(vec3(0.,.01,.05),vec3(.05,.25,.8),v*v);col+=vec3(.35,.7,1.)*e*.45;",
+    " col*=.8+V*.25;vec2 q=gl_FragCoord.xy/R-.5;col*=clamp(1.-dot(q,q)*1.6,0.,1.);",
+    " gl_FragColor=vec4(col,1.);}"
+  ].join("\n");
+
+  // Shape cloud that flows from shape to shape; shapes are made on the CPU (one is the BYB head from the logo)
+  var MA_VS = [
+    "precision highp float;attribute vec3 a0,a1,a2,a3;attribute float id;uniform float T,S,V;uniform vec2 M,R;varying float vA;",
+    "float h(float x){return fract(sin(x*12.9898)*43758.5453);}",
+    "void main(){float s=S*3.;float f0=clamp(1.-abs(s-0.),0.,1.),f1=clamp(1.-abs(s-1.),0.,1.),f2=clamp(1.-abs(s-2.),0.,1.),f3=clamp(1.-abs(s-3.),0.,1.);",
+    " float jit=(h(id+4.)-.5)*.3;",
+    " vec3 p=(a0*f0+a1*f1+a2*f2+a3*f3)/max(f0+f1+f2+f3,.001);",
+    " p+=sin(vec3(id*.1,id*.13,id*.07)+T*1.3)*(.012+jit*.02);",
+    " float wob=(1.-max(max(f0,f1),max(f2,f3)))*.25;p+=vec3(h(id),h(id+1.),h(id+2.)).xyz*wob-wob*.5;",
+    " float ry=sin(T*.25)*.4+(M.x-.5)*1.2+(S-.333)*2.,rx=.1+(M.y-.5)*.6;",
+    " p.xz=mat2(cos(ry),-sin(ry),sin(ry),cos(ry))*p.xz;p.yz=mat2(cos(rx),-sin(rx),sin(rx),cos(rx))*p.yz;",
+    " p*=1.+V*.12;float z=p.z+3.2;vec2 sc=p.xy/z*2.4;sc.x*=R.y/R.x;",
+    " gl_Position=vec4(sc*1.15,0.,1.);gl_PointSize=(2.+h(id+8.)*2.)*(3.2/z)*(R.y/900.)*1.6;",
+    " vA=clamp(1.4-(z-2.2)*.55,.15,1.);}"
+  ].join("\n");
+
+  // A sea of light points; you glide over it as you scroll, the mouse makes ripples
+  var GX = 140, GZ = 90;
+  var FIELD_VS = [
+    "precision highp float;attribute float id;uniform float T,S,V;uniform vec2 M,R;varying float vA;",
+    "void main(){float gx=mod(id," + GX + ".),gz=floor(id/" + GX + ".);",
+    " float zoff=S*40.+T*.6+V*.5;float wz=gz/" + GZ + ".*14.;float wx=(gx/" + GX + ".-.5)*16.;",
+    " float zz=mod(wz-zoff,14.);",
+    " float y=sin(wx*.6+zz*.5+T*1.2)*.35+sin(wx*.23-zz*.8+T*.7)*.45+cos((wx+zz)*.15+S*6.)*.6;",
+    " vec2 mp=vec2((M.x-.5)*10.,(1.-M.y)*8.+1.);float dm=length(vec2(wx,zz)-mp);y+=sin(dm*2.5-T*5.)*.25*exp(-dm*.35);",
+    " vec3 p=vec3(wx,y-1.6,zz+.6);",
+    " float z=p.z;vec2 sc=vec2(p.x,p.y+.6)/z*1.6;sc.x*=R.y/R.x;",
+    " gl_Position=vec4(sc,0.,1.);gl_PointSize=max(1.5,4.5/z*(R.y/900.)*3.);",
+    " vA=clamp(1.-zz/14.,0.,1.)*(.55+.45*clamp(y+.6,0.,1.));}"
+  ].join("\n");
+
   var quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]), gl.STATIC_DRAW);
-  var ids = gl.createBuffer(); var arr = new Float32Array(N); for (var i = 0; i < N; i++) arr[i] = i; gl.bindBuffer(gl.ARRAY_BUFFER, ids); gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW);
+  var ids = gl.createBuffer(); var IDN = Math.max(N, 9000, GX * GZ); var arr = new Float32Array(IDN); for (var i = 0; i < IDN; i++) arr[i] = i; gl.bindBuffer(gl.ARRAY_BUFFER, ids); gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW);
+
+
+  // CPU shapes for morph2: sphere, BYB head (from the logo image), galaxy disc, ring
+  var NA = 9000, shapeBuf = null, headPts = null;
+  (function () {
+    var img = new Image(); img.src = "assets/img/head.webp";
+    img.onload = function () {
+      var cv = document.createElement("canvas"), w = 160, h = Math.round(160 * img.height / img.width); cv.width = w; cv.height = h;
+      var g = cv.getContext("2d"); g.drawImage(img, 0, 0, w, h); var d = g.getImageData(0, 0, w, h).data, pts = [];
+      for (var yy = 0; yy < h; yy++) for (var xx = 0; xx < w; xx++) { var k = (yy * w + xx) * 4; if (d[k + 3] > 90 && d[k + 2] > 120) pts.push([(xx / w - .5) * 2.1, -(yy / h - .5) * 2.1 * h / w, d[k + 2] / 255]); }
+      headPts = pts; shapeBuf = null;
+    };
+  })();
+  function buildShapes() {
+    var A = [new Float32Array(NA * 3), new Float32Array(NA * 3), new Float32Array(NA * 3), new Float32Array(NA * 3)];
+    for (var i = 0; i < NA; i++) {
+      var k = i / NA, th = 6.2832 * i * .618034, ph = Math.acos(1 - 2 * k);
+      A[0].set([Math.sin(ph) * Math.cos(th), Math.cos(ph), Math.sin(ph) * Math.sin(th)], i * 3);
+      if (headPts && headPts.length) { var q = headPts[Math.floor(Math.random() * headPts.length)]; A[1].set([q[0] + (Math.random() - .5) * .015, q[1] + (Math.random() - .5) * .015, (Math.random() - .5) * .25 * q[2]], i * 3); }
+      else A[1].set(A[0].subarray(i * 3, i * 3 + 3), i * 3);
+      var arm = i % 3, r = Math.pow(Math.random(), .7) * 1.4, a = arm * 2.094 + r * 4 + (Math.random() - .5) * .5;
+      A[2].set([Math.cos(a) * r, (Math.random() - .5) * .08, Math.sin(a) * r], i * 3);
+      var u = Math.random() * 6.2832, rr = 1.15 + (Math.random() - .5) * .18;
+      A[3].set([Math.cos(u) * rr, (Math.random() - .5) * .12, Math.sin(u) * rr], i * 3);
+    }
+    shapeBuf = A.map(function (arr) { var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW); return b; });
+  }
 
   var P = {}, mode = null;
   function get(m) {
     if (P[m]) return P[m];
-    var p = m === "morph" ? prog(MORPH_VS, MORPH_FS) : prog(QUAD_VS, m === "liquid" ? LIQUID : TUNNEL);
+    var p = m === "morph" ? prog(MORPH_VS, MORPH_FS) : m === "morph2" ? prog(MA_VS, MORPH_FS) : m === "morph3" ? prog(FIELD_VS, MORPH_FS)
+      : prog(QUAD_VS, m === "liquid" ? LIQUID : m === "silk" ? SILK : TUNNEL);
     var u = {}; ["R","T","S","V","M"].forEach(function (k) { u[k] = gl.getUniformLocation(p, k); });
-    P[m] = { p: p, u: u, a: gl.getAttribLocation(p, m === "morph" ? "id" : "p") };
+    P[m] = { p: p, u: u, a: gl.getAttribLocation(p, POINTS[m] ? "id" : "p"), s: [0,1,2,3].map(function (k) { return gl.getAttribLocation(p, "a" + k); }) };
     return P[m];
   }
   addEventListener("resize", function () { if (mode) size(); });
@@ -117,10 +190,17 @@
     var pr = get(m); gl.useProgram(pr.p);
     gl.uniform2f(pr.u.R, W, H); gl.uniform1f(pr.u.T, (now - t0) / 1000); gl.uniform1f(pr.u.S, spS); gl.uniform1f(pr.u.V, velS); gl.uniform2f(pr.u.M, mxS, myS);
     gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
-    if (m === "morph") {
+    if (POINTS[m]) {
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
       gl.bindBuffer(gl.ARRAY_BUFFER, ids); gl.enableVertexAttribArray(pr.a); gl.vertexAttribPointer(pr.a, 1, gl.FLOAT, false, 0, 0);
-      gl.drawArrays(gl.POINTS, 0, N); gl.disable(gl.BLEND);
+      var count = N;
+      if (m === "morph2") {
+        if (!shapeBuf) buildShapes();
+        for (var k = 0; k < 4; k++) { gl.bindBuffer(gl.ARRAY_BUFFER, shapeBuf[k]); gl.enableVertexAttribArray(pr.s[k]); gl.vertexAttribPointer(pr.s[k], 3, gl.FLOAT, false, 0, 0); }
+        count = NA;
+      } else if (m === "morph3") count = GX * GZ;
+      gl.drawArrays(gl.POINTS, 0, count); gl.disable(gl.BLEND);
+      if (m === "morph2") for (var k2 = 0; k2 < 4; k2++) gl.disableVertexAttribArray(pr.s[k2]);
     } else {
       gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.enableVertexAttribArray(pr.a); gl.vertexAttribPointer(pr.a, 2, gl.FLOAT, false, 0, 0);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
