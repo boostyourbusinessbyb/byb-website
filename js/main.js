@@ -32,7 +32,7 @@
     renderFaq(); renderVideos(); setLinks();
   }
   document.getElementById("langBtn").addEventListener("click", function () {
-    var l = lang() === "ar" ? "en" : "ar"; store("byb-lang", l); applyLang(l); splitWords(); document.querySelectorAll(".words").forEach(function (h) { h.classList.add("in"); }); typeHero();
+    var l = lang() === "ar" ? "en" : "ar"; store("byb-lang", l); applyLang(l); splitWords(); document.querySelectorAll(".words").forEach(function (h) { h.classList.add("in"); });
   });
 
   /* ---------- Theme ---------- */
@@ -200,6 +200,7 @@
     var mx = -1e9, my = -1e9;
     addEventListener("pointermove", function (e) { mx = e.clientX * dpr; my = e.clientY * dpr; }, { passive: true });
     function frame() {
+      if (document.documentElement.dataset.bg !== "network") { x.clearRect(0, 0, W, H); setTimeout(function(){requestAnimationFrame(frame);}, 400); return; }
       x.clearRect(0, 0, W, H);
       var L = 140 * dpr;
       for (var i = 0; i < pts.length; i++) {
@@ -271,5 +272,4 @@
   var y = document.getElementById("yr"); if (y) y.textContent = new Date().getFullYear();
   applyLang(lang());
   splitWords();
-  if (!typed) { typed = true; typeHero(); }
 })();
