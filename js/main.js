@@ -180,7 +180,6 @@
       headers: {
         "Content-Type": "application/json",
         "apikey": C.SUPABASE_ANON_KEY,
-        "Authorization": "Bearer " + C.SUPABASE_ANON_KEY,
         "Prefer": "return=minimal"
       },
       body: JSON.stringify({ name: name, phone: phone, need: need || null, language: lang() })

@@ -11,8 +11,8 @@ window.BYB_CONFIG = {
   SITE_URL: "",
 
   // Supabase (public values, safe in the browser; data is protected by RLS)
-  SUPABASE_URL: "",
-  SUPABASE_ANON_KEY: "",
+  SUPABASE_URL: "https://ujtozzhdhqtrsvvzibat.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_jfjZl3N8H6pSV9hMK48d9Q_FUmBmhV3",
 
   // Example numbers for the stats strip. CHANGE BEFORE LAUNCH.
   STATS: { projects: 30, clients: 25, replyHours: 24 },
