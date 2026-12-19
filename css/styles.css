@@ -308,3 +308,15 @@ main,.foot,.nav{position:relative;z-index:1}
 .bgfx s::after{left:30%;animation-delay:3.5s;animation-duration:9s}
 @keyframes shoot{0%{opacity:0;translate:0 0}3%{opacity:1}22%{opacity:0;translate:-45vh 65vh}100%{opacity:0;translate:-45vh 65vh}}
 [data-bg="none"] .bgfx u,[data-bg="none"] .bgfx s{display:none}
+
+/* ---------- Logo-loop strip: draggable, slows on hover, magnifies near the pointer ---------- */
+.loop{padding:22px 0;cursor:grab;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;
+  -webkit-mask-image:linear-gradient(to right,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(to right,transparent,#000 14%,#000 86%,transparent)}
+.loop.dragging{cursor:grabbing}
+.ll-track{display:flex;width:max-content;will-change:transform}
+.ll-list{display:flex;align-items:center;list-style:none;margin:0;padding:0}
+.ll-item{flex:none;margin-right:56px;opacity:0;translate:0 14px;transition:opacity .7s ease,translate .7s ease}
+.loop.in .ll-item{opacity:1;translate:0 0}
+.ll-c{display:inline-flex;align-items:center;gap:12px;font-size:clamp(22px,4.6vw,34px);font-weight:900;white-space:nowrap;color:var(--ink-2);transition:color .3s;transform-origin:center}
+.ll-c svg{color:var(--blue);filter:drop-shadow(0 0 8px rgba(45,140,255,.7));flex:none}
+.ll-item.on .ll-c{color:var(--ink)}

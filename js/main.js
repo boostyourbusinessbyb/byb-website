@@ -242,6 +242,88 @@
     root.style.setProperty("--px", e.clientX + "px"); root.style.setProperty("--py", e.clientY + "px");
   }, { passive: true });
 
+  /* ---------- Logo-loop strip ---------- */
+  (function () {
+    var root = document.querySelector(".loop"); if (!root) return;
+    var track = root.querySelector(".ll-track"), list = track.querySelector(".ll-list");
+    var SPEED = 70, HOVER = 14, P = 0, off = 0, vel = 0, last = 0, hovered = false, inside = false, px = 0;
+    var mag = 0, drag = null, glide = false, sVel = 0, sY = scrollY, sT = 0, items = [], suppress = 0;
+    function build() {
+      while (track.children.length > 1) track.removeChild(track.lastChild);
+      P = list.getBoundingClientRect().width; if (!P) return;
+      var n = Math.ceil(root.offsetWidth / P) + 2;
+      for (var i = 0; i < n; i++) { var c = list.cloneNode(true); c.setAttribute("aria-hidden", "true"); track.appendChild(c); }
+      items = [].slice.call(track.querySelectorAll(".ll-item")).map(function (el) {
+        return { el: el, c: el.firstElementChild, x: el.offsetLeft + el.offsetWidth / 2 };
+      });
+    }
+    function frame(now) {
+      var dt = last ? Math.min((now - last) / 1000, .1) : 0; last = now;
+      var target = hovered ? HOVER : SPEED;
+      sVel *= Math.exp(-dt / .18); target += Math.max(-3000, Math.min(3000, sVel * .35));
+      if (!(drag && drag.active)) {
+        var tau = glide ? .8 : .25;
+        vel += (target - vel) * (1 - Math.exp(-dt / tau));
+        if (glide && Math.abs(vel - target) < 2) glide = false;
+        off += vel * dt;
+      }
+      if (P) off = ((off % P) + P) % P;
+      track.style.transform = "translate3d(" + (-off).toFixed(2) + "px,0,0)";
+      mag += ((inside ? 1 : 0) - mag) * (1 - Math.exp(-dt / (inside ? .12 : .25)));
+      var best = null, bd = 1e9;
+      for (var i = 0; i < items.length; i++) {
+        var it = items[i], x = it.x - off, d = x - px, sc = 1;
+        if (mag > .002) sc = 1 + .35 * mag * Math.exp(-(d * d) / (130 * 130));
+        it.c.style.transform = sc > 1.0005 ? "scale(" + sc.toFixed(4) + ")" : "";
+        var dc = Math.abs(inside ? d : x - root.offsetWidth / 2);
+        if (dc < bd) { bd = dc; best = it; }
+      }
+      items.forEach(function (it) { it.el.classList.toggle("on", it === best); });
+      requestAnimationFrame(frame);
+    }
+    function lx(e) { return e.clientX - root.getBoundingClientRect().left; }
+    root.addEventListener("pointerenter", function (e) { hovered = true; if (e.pointerType !== "touch") { inside = true; px = lx(e); } });
+    root.addEventListener("pointerleave", function () { hovered = false; inside = false; });
+    root.addEventListener("pointerdown", function (e) {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, active: false, o: off, s: [] };
+    });
+    root.addEventListener("pointermove", function (e) {
+      if (e.pointerType !== "touch") { inside = true; px = lx(e); }
+      if (!drag || e.pointerId !== drag.id) return;
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!drag.active) {
+        if (Math.abs(dx) < 6) return;
+        if (Math.abs(dy) > Math.abs(dx)) { drag = null; return; }
+        drag.active = true; drag.a = dx; drag.o = off; vel = 0; glide = false;
+        try { root.setPointerCapture(e.pointerId); } catch (er) {}
+        root.classList.add("dragging");
+      }
+      off = drag.o - (dx - drag.a);
+      var t = performance.now(); drag.s.push([t, dx]); while (drag.s.length > 2 && t - drag.s[0][0] > 100) drag.s.shift();
+    });
+    function end(e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var d = drag; drag = null; if (!d.active) return;
+      root.classList.remove("dragging"); suppress = performance.now() + 400;
+      var s = d.s, t = performance.now(), v = 0;
+      if (s.length > 1 && t - s[s.length - 1][0] < 80) v = Math.max(-4000, Math.min(4000, -(s[s.length - 1][1] - s[0][1]) / (s[s.length - 1][0] - s[0][0]) * 1000));
+      vel = v; glide = Math.abs(v) > 30;
+    }
+    root.addEventListener("pointerup", end); root.addEventListener("pointercancel", end);
+    root.addEventListener("click", function (e) { if (performance.now() < suppress) { e.preventDefault(); e.stopPropagation(); } }, true);
+    addEventListener("scroll", function () {
+      var t = performance.now(), y = scrollY;
+      if (sT && t > sT) sVel += (Math.max(-6000, Math.min(6000, (y - sY) / (t - sT) * 1000)) - sVel) * .5;
+      sY = y; sT = t;
+    }, { passive: true });
+    build();
+    if ("ResizeObserver" in window) new ResizeObserver(function () { build(); }).observe(list);
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { if (es[0].isIntersecting) root.classList.add("in"); }, { threshold: .1 }).observe(root);
+    else root.classList.add("in");
+    requestAnimationFrame(frame);
+  })();
+
   /* ---------- Border glow: edge lights up toward the pointer ---------- */
   document.querySelectorAll(".card, .tabs, .form label").forEach(function (el) {
     el.classList.add("bglow");
