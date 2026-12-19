@@ -374,7 +374,7 @@
   }
 
   /* ---------- Start ---------- */
-  var y = document.getElementById("yr"); if (y) y.textContent = new Date().getFullYear();
+  var y = document.getElementById("yr"); if (y) y.textContent = "2024 – " + new Date().getFullYear();
   applyLang(lang());
   splitWords();
 })();
