@@ -236,6 +236,21 @@
     });
   });
 
+  /* ---------- Border glow: edge lights up toward the pointer ---------- */
+  document.querySelectorAll(".card, .tabs, .form label").forEach(function (el) {
+    el.classList.add("bglow");
+    var sp = document.createElement("span"); sp.className = "edge-light"; sp.setAttribute("aria-hidden", "true"); el.appendChild(sp);
+    el.addEventListener("pointermove", function (e) {
+      var r = el.getBoundingClientRect(), cx = r.width / 2, cy = r.height / 2;
+      var dx = e.clientX - r.left - cx, dy = e.clientY - r.top - cy;
+      var kx = dx ? cx / Math.abs(dx) : Infinity, ky = dy ? cy / Math.abs(dy) : Infinity;
+      var edge = Math.min(Math.max(1 / Math.min(kx, ky), 0), 1);
+      var ang = (dx || dy) ? Math.atan2(dy, dx) * 180 / Math.PI + 90 : 0; if (ang < 0) ang += 360;
+      el.style.setProperty("--edge-proximity", (edge * 100).toFixed(2));
+      el.style.setProperty("--cursor-angle", ang.toFixed(2) + "deg");
+    });
+  });
+
   /* ---------- Headline typing ---------- */
   var typed = false;
   function typeHero() {

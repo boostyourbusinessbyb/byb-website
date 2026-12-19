@@ -196,8 +196,6 @@ main,.foot,.nav{position:relative;z-index:1}
 .words .w{display:inline-block;opacity:0;transform:translateY(.5em);filter:blur(6px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1),filter .7s ease}
 .words.in .w{opacity:1;transform:none;filter:none}
 .card{position:relative;overflow:hidden}
-.card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(220px circle at var(--mx,50%) var(--my,50%),rgba(45,140,255,.22),transparent 60%)}
-.card:hover::before,.card.lit::before{opacity:1}
 .marquee{position:relative;z-index:1;overflow:hidden;border-block:1px solid var(--line);margin-top:70px;padding:16px 0;direction:ltr}
 .track{display:flex;align-items:center;gap:28px;width:max-content;animation:marq 22s linear infinite;font-size:clamp(22px,5vw,36px);font-weight:900;white-space:nowrap}
 .track i{width:10px;height:10px;border-radius:50%;background:var(--blue);box-shadow:0 0 12px var(--blue)}
@@ -257,3 +255,33 @@ main,.foot,.nav{position:relative;z-index:1}
 .picker b{width:82px;color:#A1A1A6;font-weight:600}
 .picker button{background:#1d1f25;border:1px solid #2a2c33;border-radius:10px;padding:6px 11px;font-weight:700;font-size:13px;color:#F5F5F7}
 .picker button.on{background:#2D8CFF;border-color:#2D8CFF}
+
+/* ---------- Border glow (pointer-following edge light) ---------- */
+@property --cursor-angle{syntax:"<angle>";inherits:true;initial-value:45deg}
+.form label{display:block;border-radius:14px}
+.bglow{--edge-proximity:0;--cursor-angle:45deg;--edge-sensitivity:30;--color-sensitivity:calc(var(--edge-sensitivity) + 20);--glow-padding:40px;--cone-spread:25;--fill-opacity:.5;--card-bg:var(--surface);
+  --glow-color:hsl(206deg 100% 74% / 100%);--glow-color-60:hsl(206deg 100% 74% / 60%);--glow-color-50:hsl(206deg 100% 74% / 50%);--glow-color-40:hsl(206deg 100% 74% / 40%);--glow-color-30:hsl(206deg 100% 74% / 30%);--glow-color-20:hsl(206deg 100% 74% / 20%);--glow-color-10:hsl(206deg 100% 74% / 10%);
+  --g1:radial-gradient(at 80% 55%,#2D8CFF 0px,transparent 50%);--g2:radial-gradient(at 69% 34%,#7CC4FF 0px,transparent 50%);--g3:radial-gradient(at 8% 6%,#5B5BFF 0px,transparent 50%);--g4:radial-gradient(at 41% 38%,#2D8CFF 0px,transparent 50%);--g5:radial-gradient(at 86% 85%,#7CC4FF 0px,transparent 50%);--g6:radial-gradient(at 82% 18%,#5B5BFF 0px,transparent 50%);--g7:radial-gradient(at 51% 4%,#7CC4FF 0px,transparent 50%);--gb:linear-gradient(#2D8CFF 0 100%);
+  position:relative;isolation:isolate;overflow:visible}
+.bglow::before,.bglow::after,.bglow>.edge-light{content:"";position:absolute;inset:0;border-radius:inherit;transition:opacity .25s ease-out;z-index:-1;pointer-events:none}
+.bglow:not(:hover):not(.lit)::before,.bglow:not(:hover):not(.lit)::after,.bglow:not(:hover):not(.lit)>.edge-light{opacity:0!important;transition:opacity .75s ease-in-out}
+.bglow::before{border:1px solid transparent;
+  background:linear-gradient(var(--card-bg) 0 100%) padding-box,var(--g1) border-box,var(--g2) border-box,var(--g3) border-box,var(--g4) border-box,var(--g5) border-box,var(--g6) border-box,var(--g7) border-box,var(--gb) border-box;
+  opacity:calc((var(--edge-proximity) - var(--color-sensitivity)) / (100 - var(--color-sensitivity)));
+  -webkit-mask-image:conic-gradient(from var(--cursor-angle) at center,black calc(var(--cone-spread) * 1%),transparent calc((var(--cone-spread) + 15) * 1%),transparent calc((100 - var(--cone-spread) - 15) * 1%),black calc((100 - var(--cone-spread)) * 1%));
+  mask-image:conic-gradient(from var(--cursor-angle) at center,black calc(var(--cone-spread) * 1%),transparent calc((var(--cone-spread) + 15) * 1%),transparent calc((100 - var(--cone-spread) - 15) * 1%),black calc((100 - var(--cone-spread)) * 1%))}
+.bglow::after{border:1px solid transparent;
+  background:var(--g1) padding-box,var(--g2) padding-box,var(--g3) padding-box,var(--g4) padding-box,var(--g5) padding-box,var(--g6) padding-box,var(--g7) padding-box,var(--gb) padding-box;
+  mask-image:linear-gradient(to bottom,black,black),radial-gradient(ellipse at 50% 50%,black 40%,transparent 65%),radial-gradient(ellipse at 66% 66%,black 5%,transparent 40%),radial-gradient(ellipse at 33% 33%,black 5%,transparent 40%),radial-gradient(ellipse at 66% 33%,black 5%,transparent 40%),radial-gradient(ellipse at 33% 66%,black 5%,transparent 40%),conic-gradient(from var(--cursor-angle) at center,transparent 5%,black 15%,black 85%,transparent 95%);
+  mask-composite:subtract,add,add,add,add,add;
+  opacity:calc(var(--fill-opacity) * (var(--edge-proximity) - var(--color-sensitivity)) / (100 - var(--color-sensitivity)));mix-blend-mode:soft-light}
+.bglow>.edge-light{inset:calc(var(--glow-padding) * -1);z-index:1;
+  -webkit-mask-image:conic-gradient(from var(--cursor-angle) at center,black 2.5%,transparent 10%,transparent 90%,black 97.5%);
+  mask-image:conic-gradient(from var(--cursor-angle) at center,black 2.5%,transparent 10%,transparent 90%,black 97.5%);
+  opacity:calc((var(--edge-proximity) - var(--edge-sensitivity)) / (100 - var(--edge-sensitivity)));mix-blend-mode:plus-lighter}
+.bglow>.edge-light::before{content:"";position:absolute;inset:var(--glow-padding);border-radius:inherit;
+  box-shadow:inset 0 0 0 1px var(--glow-color),inset 0 0 1px 0 var(--glow-color-60),inset 0 0 3px 0 var(--glow-color-50),inset 0 0 6px 0 var(--glow-color-40),inset 0 0 15px 0 var(--glow-color-30),inset 0 0 25px 2px var(--glow-color-20),inset 0 0 50px 2px var(--glow-color-10),0 0 1px 0 var(--glow-color-60),0 0 3px 0 var(--glow-color-50),0 0 6px 0 var(--glow-color-40),0 0 15px 0 var(--glow-color-30),0 0 25px 2px var(--glow-color-20),0 0 50px 2px var(--glow-color-10)}
+[data-theme="light"] .bglow::after,[data-theme="light"] .bglow>.edge-light{mix-blend-mode:normal}
+/* phones: the card in the middle of the screen sweeps its glow around */
+.bglow.lit{--edge-proximity:100;animation:glowSweep 5s linear infinite}
+@keyframes glowSweep{to{--cursor-angle:405deg}}
