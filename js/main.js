@@ -222,7 +222,9 @@
   var prog = document.getElementById("progress"), head = document.querySelector(".hero-head");
   addEventListener("scroll", function () {
     var h = document.documentElement.scrollHeight - innerHeight;
-    if (prog) prog.style.width = (h > 0 ? scrollY / h * 100 : 0) + "%";
+    var sp = h > 0 ? scrollY / h : 0;
+    document.documentElement.style.setProperty("--sp", sp.toFixed(4));
+    if (prog) prog.style.width = (sp * 100) + "%";
     if (head) head.style.translate = "0 " + Math.min(scrollY * .25, 200) + "px";
     if (head) head.style.opacity = Math.max(0, 1 - scrollY / 700);
   }, { passive: true });

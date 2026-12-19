@@ -237,7 +237,11 @@ main,.foot,.nav{position:relative;z-index:1}
 
 /* ---------- Background options (data-bg on <html>) ---------- */
 .bgfx{position:fixed;inset:0;z-index:0;pointer-events:none}
-[data-bg="glow"] .bgfx{background:radial-gradient(60% 45% at 50% 100%,rgba(70,110,170,.35),transparent 70%)}
+[data-bg="glow"] .bgfx::before,[data-bg="glow"] .bgfx::after,[data-bg="glow"] .bgfx i{content:"";position:absolute;border-radius:50%;filter:blur(70px);will-change:transform}
+[data-bg="glow"] .bgfx::before{width:70vmax;height:70vmax;left:calc(-35vmax + 50vw);top:0;background:radial-gradient(closest-side,rgba(45,140,255,.42),transparent);transform:translate(calc(var(--sp,0) * -40vw),calc(55vh - var(--sp,0) * 40vh)) scale(calc(1 + var(--sp,0) * .4))}
+[data-bg="glow"] .bgfx::after{width:55vmax;height:55vmax;right:-20vmax;top:0;background:radial-gradient(closest-side,rgba(30,58,138,.55),transparent);transform:translate(calc(var(--sp,0) * -30vw),calc(-30vh + var(--sp,0) * 90vh))}
+[data-bg="glow"] .bgfx i{width:36vmax;height:36vmax;left:-12vmax;top:0;background:radial-gradient(closest-side,rgba(124,196,255,.3),transparent);transform:translate(calc(var(--sp,0) * 70vw),calc(100vh - var(--sp,0) * 120vh));opacity:calc(.3 + var(--sp,0) * .7)}
+[data-bg="glow"] .bgfx b{position:absolute;inset-inline:0;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(124,196,255,.7),transparent);box-shadow:0 0 18px rgba(45,140,255,.8);transform:translateY(calc(var(--sp,0) * 100vh));opacity:.55}
 [data-bg="grid"] .bgfx{background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:44px 44px;-webkit-mask:radial-gradient(circle at 50% 30%,#000 10%,transparent 70%);mask:radial-gradient(circle at 50% 30%,#000 10%,transparent 70%)}
 [data-bg="aurora"] .bgfx::before,[data-bg="aurora"] .bgfx::after{content:"";position:absolute;width:60vmax;height:60vmax;border-radius:50%;filter:blur(90px);opacity:.28;animation:drift 18s ease-in-out infinite}
 [data-bg="aurora"] .bgfx::before{background:#2D8CFF;top:-20vmax;left:-10vmax}
