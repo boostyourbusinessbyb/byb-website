@@ -307,7 +307,7 @@ main,.foot,.nav{position:relative;z-index:1}
 .bgfx s::before{left:78%}
 .bgfx s::after{left:30%;animation-delay:3.5s;animation-duration:9s}
 @keyframes shoot{0%{opacity:0;translate:0 0}3%{opacity:1}22%{opacity:0;translate:-45vh 65vh}100%{opacity:0;translate:-45vh 65vh}}
-[data-bg="none"] .bgfx u,[data-bg="none"] .bgfx s{display:none}
+html:not([data-bg="glow"]) .bgfx u,html:not([data-bg="glow"]) .bgfx s{display:none}
 
 /* ---------- Logo-loop strip: draggable, slows on hover, magnifies near the pointer ---------- */
 .loop{padding:22px 0;cursor:grab;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;
@@ -320,3 +320,5 @@ main,.foot,.nav{position:relative;z-index:1}
 .ll-c{display:inline-flex;align-items:center;gap:12px;font-size:clamp(22px,4.6vw,34px);font-weight:900;white-space:nowrap;color:var(--ink-2);transition:color .3s;transform-origin:center}
 .ll-c svg{color:var(--blue);filter:drop-shadow(0 0 8px rgba(45,140,255,.7));flex:none}
 .ll-item.on .ll-c{color:var(--ink)}
+
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:none}

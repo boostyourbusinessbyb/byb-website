@@ -12,7 +12,7 @@
   }
   if (!q.has("pick")) return;
   var anims = [["1","Slide up"],["2","Blur in"],["3","Line wipe"],["4","Shine"],["5","Drop in"],["6","Fade + line"]];
-  var bgs = [["none","Pure black"],["glow","Soft glow"],["grid","Grid"],["aurora","Moving blue"],["stars","Stars"],["network","Network"]];
+  var bgs = [["glow","1 Soft glow"],["circuit","2 Circuit"],["waves","3 Waves"],["particles","4 Particles"],["warp","5 Warp"],["beams","6 Beams"],["mesh","7 Mesh"],["network","8 Network"],["none","9 Pure black"]];
   var box = document.createElement("div"); box.className = "picker";
   function row(label, list, key) {
     var r = document.createElement("div"); r.className = "row";

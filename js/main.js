@@ -250,9 +250,10 @@
     var mag = 0, drag = null, glide = false, sVel = 0, sY = scrollY, sT = 0, items = [], suppress = 0;
     function build() {
       while (track.children.length > 1) track.removeChild(track.lastChild);
-      P = list.getBoundingClientRect().width; if (!P) return;
+      var first = list.cloneNode(true); first.setAttribute("aria-hidden", "true"); track.appendChild(first);
+      P = first.offsetLeft - list.offsetLeft; if (P <= 0) return;
       var n = Math.ceil(root.offsetWidth / P) + 2;
-      for (var i = 0; i < n; i++) { var c = list.cloneNode(true); c.setAttribute("aria-hidden", "true"); track.appendChild(c); }
+      for (var i = 1; i < n; i++) { var c = list.cloneNode(true); c.setAttribute("aria-hidden", "true"); track.appendChild(c); }
       items = [].slice.call(track.querySelectorAll(".ll-item")).map(function (el) {
         return { el: el, c: el.firstElementChild, x: el.offsetLeft + el.offsetWidth / 2 };
       });
@@ -318,7 +319,7 @@
       sY = y; sT = t;
     }, { passive: true });
     build();
-    if ("ResizeObserver" in window) new ResizeObserver(function () { build(); }).observe(list);
+    if ("ResizeObserver" in window) { var ro = new ResizeObserver(function () { build(); }); ro.observe(list); ro.observe(root); }
     if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { if (es[0].isIntersecting) root.classList.add("in"); }, { threshold: .1 }).observe(root);
     else root.classList.add("in");
     requestAnimationFrame(frame);
