@@ -322,3 +322,5 @@ html:not([data-bg="glow"]) .bgfx u,html:not([data-bg="glow"]) .bgfx s{display:no
 .ll-item.on .ll-c{color:var(--ink)}
 
 #fx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:none}
+#gl{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:none}
+[data-theme="light"] #gl{filter:invert(1) hue-rotate(180deg)}
