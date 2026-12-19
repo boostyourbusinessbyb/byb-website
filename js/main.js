@@ -236,6 +236,12 @@
     });
   });
 
+  /* ---------- Background spotlight follows the pointer ---------- */
+  addEventListener("pointermove", function (e) {
+    if (e.pointerType === "touch") return;
+    root.style.setProperty("--px", e.clientX + "px"); root.style.setProperty("--py", e.clientY + "px");
+  }, { passive: true });
+
   /* ---------- Border glow: edge lights up toward the pointer ---------- */
   document.querySelectorAll(".card, .tabs, .form label").forEach(function (el) {
     el.classList.add("bglow");

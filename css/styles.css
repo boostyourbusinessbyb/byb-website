@@ -285,3 +285,26 @@ main,.foot,.nav{position:relative;z-index:1}
 /* phones: the card in the middle of the screen sweeps its glow around */
 .bglow.lit{--edge-proximity:100;animation:glowSweep 5s linear infinite}
 @keyframes glowSweep{to{--cursor-angle:405deg}}
+
+/* ---------- Fixes: header always clickable, stats never block buttons ---------- */
+.nav{z-index:50}
+.stats{pointer-events:none}
+.hero-txt{z-index:3}
+
+/* ---------- Livelier background: drifting glows, pointer spotlight grid, shooting lights ---------- */
+[data-theme="light"] .bgfx{opacity:1}
+@keyframes orbA{0%,100%{translate:0 0}50%{translate:8vw -6vh}}
+@keyframes orbB{0%,100%{translate:0 0}50%{translate:-7vw 5vh}}
+@keyframes orbC{0%,100%{translate:0 0}33%{translate:5vw 6vh}66%{translate:-6vw -3vh}}
+[data-bg="glow"] .bgfx::before{animation:orbA 14s ease-in-out infinite}
+[data-bg="glow"] .bgfx::after{animation:orbB 18s ease-in-out infinite}
+[data-bg="glow"] .bgfx i{animation:orbC 11s ease-in-out infinite}
+.bgfx u{position:absolute;inset:-40px;background-image:radial-gradient(rgba(124,196,255,.55) 1px,transparent 1.6px);background-size:30px 30px;background-position:0 calc(var(--sp,0) * -900px);
+  -webkit-mask-image:radial-gradient(340px circle at var(--px,50vw) var(--py,35vh),#000 0%,rgba(0,0,0,.25) 45%,transparent 75%);mask-image:radial-gradient(340px circle at var(--px,50vw) var(--py,35vh),#000 0%,rgba(0,0,0,.25) 45%,transparent 75%)}
+[data-theme="light"] .bgfx u{background-image:radial-gradient(rgba(45,140,255,.45) 1px,transparent 1.6px)}
+.bgfx s{position:absolute;inset:0;overflow:hidden}
+.bgfx s::before,.bgfx s::after{content:"";position:absolute;top:-10%;width:2px;height:160px;border-radius:2px;background:linear-gradient(to bottom,transparent,#7CC4FF,#fff);box-shadow:0 0 12px #2D8CFF;rotate:35deg;opacity:0;animation:shoot 7s linear infinite}
+.bgfx s::before{left:78%}
+.bgfx s::after{left:30%;animation-delay:3.5s;animation-duration:9s}
+@keyframes shoot{0%{opacity:0;translate:0 0}3%{opacity:1}22%{opacity:0;translate:-45vh 65vh}100%{opacity:0;translate:-45vh 65vh}}
+[data-bg="none"] .bgfx u,[data-bg="none"] .bgfx s{display:none}
