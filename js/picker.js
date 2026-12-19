@@ -12,7 +12,7 @@
   }
   if (!q.has("pick")) return;
   var anims = [["1","Slide up"],["2","Blur in"],["3","Line wipe"],["4","Shine"],["5","Drop in"],["6","Fade + line"]];
-  var bgs = [["warp","5 Warp"],["hyper","W1 Hyperspace"],["spiral","W2 Spiral"],["galaxy","W3 Galaxy"],["layers","W4 Star layers"],["wormhole","W5 Wormhole"],["morph","A 3D shape"],["liquid","B Liquid"],["tunnel","C Tunnel"],["glow","1 Soft glow"],["circuit","2 Circuit"],["waves","3 Waves"],["particles","4 Particles"],["warp","5 Warp"],["beams","6 Beams"],["mesh","7 Mesh"],["network","8 Network"],["none","9 Pure black"]];
+  var bgs = [["warp","5 Warp"],["hyper","5.1 Light speed"],["warp2","5.2 Blue"],["warp3","5.3 Glow"],["warp4","5.4 Trails"],["warp5","5.5 Steer"],["spiral","W2 Spiral"],["galaxy","W3 Galaxy"],["layers","W4 Star layers"],["wormhole","W5 Wormhole"],["morph","A 3D shape"],["liquid","B Liquid"],["tunnel","C Tunnel"],["glow","1 Soft glow"],["circuit","2 Circuit"],["waves","3 Waves"],["particles","4 Particles"],["warp","5 Warp"],["beams","6 Beams"],["mesh","7 Mesh"],["network","8 Network"],["none","9 Pure black"]];
   var box = document.createElement("div"); box.className = "picker";
   function row(label, list, key) {
     var r = document.createElement("div"); r.className = "row";

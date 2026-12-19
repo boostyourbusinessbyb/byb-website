@@ -2,7 +2,7 @@
 // Picked by <html data-bg="...">. Other values (glow, network, none...) are handled by CSS / main.js.
 (function () {
   var root = document.documentElement;
-  var MODES = { circuit: 1, waves: 1, particles: 1, warp: 1, beams: 1, mesh: 1, hyper: 1, spiral: 1, galaxy: 1, layers: 1, wormhole: 1 };
+  var MODES = { circuit: 1, waves: 1, particles: 1, warp: 1, beams: 1, mesh: 1, hyper: 1, warp2: 1, warp3: 1, warp4: 1, warp5: 1, spiral: 1, galaxy: 1, layers: 1, wormhole: 1 };
   var c = document.createElement("canvas"); c.id = "fx"; c.setAttribute("aria-hidden", "true");
   document.body.insertBefore(c, document.body.firstChild);
   var x = c.getContext("2d"), W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -262,8 +262,40 @@
     g.addColorStop(0, "rgba(45,140,255,.35)"); g.addColorStop(1, "rgba(45,140,255,0)"); x.fillStyle = g; x.fillRect(0, 0, W, H);
   }
 
-  var INIT = { circuit: initCircuit, waves: initWaves, particles: initParticles, warp: initWarp, beams: initBeams, mesh: initMesh, hyper: initHyper, spiral: initSpiral, galaxy: initGalaxy, layers: initLayers, wormhole: initWormhole };
-  var DRAW = { circuit: drawCircuit, waves: drawWaves, particles: drawParticles, warp: drawWarp, beams: drawBeams, mesh: drawMesh, hyper: drawHyper, spiral: drawSpiral, galaxy: drawGalaxy, layers: drawLayers, wormhole: drawWormhole };
+
+  /* ===== More "5 Warp" variations ===== */
+  var WV = {
+    warp2: { n: 600, col: "blue", sp: .16, steer: .12, glow: 0, trail: 0, size: 3.2 },   // denser, blue stars
+    warp3: { n: 380, col: "mix", sp: .14, steer: .12, glow: 1, trail: 0, size: 2.8 },    // with a pulsing blue glow in the middle
+    warp4: { n: 320, col: "mix", sp: .14, steer: .12, glow: 0, trail: 1, size: 2.6 },    // long light trails
+    warp5: { n: 420, col: "mix", sp: .15, steer: .55, glow: .6, trail: 0, size: 3 }      // you steer it with the mouse
+  };
+  function initWarpV() { var o = WV[mode]; S.s = []; S.t = 0; for (var i = 0; i < o.n; i++) S.s.push({ x: rnd(-1, 1), y: rnd(-1, 1), z: rnd(.05, 1), h: Math.random() }); S.v = o.sp; }
+  function drawWarpV(dt) {
+    var o = WV[mode], L = light(); S.t += dt;
+    S.v += ((o.sp + boost * .4) * sdir - S.v) * (1 - Math.exp(-dt / .3));
+    var cx = W / 2 + (mx > 0 ? (mx - W / 2) * o.steer : 0), cy = H * .45 + (my > 0 ? (my - H / 2) * o.steer : 0), f = Math.max(W, H) * .25;
+    if (o.glow) {
+      var pr = .22 + .1 * Math.sin(S.t * 1.6) + boost * .05, g = x.createRadialGradient(cx, cy, 0, cx, cy, Math.max(W, H) * .4);
+      g.addColorStop(0, "rgba(45,140,255," + Math.min(.5, pr * o.glow) + ")"); g.addColorStop(.4, "rgba(30,58,138," + pr * .5 * o.glow + ")"); g.addColorStop(1, "rgba(45,140,255,0)");
+      x.fillStyle = g; x.fillRect(0, 0, W, H);
+    }
+    S.s.forEach(function (s) {
+      s.pz = s.z; s.z -= dt * S.v;
+      if (s.z <= .02) { s.x = rnd(-1, 1); s.y = rnd(-1, 1); s.z = 1; s.pz = 1; return; }
+      if (s.z > 1) { s.x = rnd(-1, 1); s.y = rnd(-1, 1); s.z = .05; s.pz = .05; return; }
+      var X = cx + s.x / s.z * f, Y = cy + s.y / s.z * f, PX = cx + s.x / s.pz * f, PY = cy + s.y / s.pz * f;
+      var a = Math.min(1, (1 - s.z) * 1.4), c;
+      if (L) c = "rgba(30,110,240," + a * .8 + ")";
+      else if (o.col === "blue") c = "rgba(" + Math.round(60 + 90 * a) + "," + Math.round(150 + 70 * a) + ",255," + a + ")";
+      else c = s.h < .55 ? "rgba(255,255,255," + a + ")" : "rgba(124,196,255," + a + ")";
+      x.strokeStyle = c; x.lineWidth = (1 - s.z) * o.size * dpr;
+      x.beginPath(); x.moveTo(PX, PY); x.lineTo(X, Y); x.stroke();
+    });
+  }
+
+  var INIT = { circuit: initCircuit, waves: initWaves, particles: initParticles, warp: initWarp, beams: initBeams, mesh: initMesh, hyper: initHyper, warp2: initWarpV, warp3: initWarpV, warp4: initWarpV, warp5: initWarpV, spiral: initSpiral, galaxy: initGalaxy, layers: initLayers, wormhole: initWormhole };
+  var DRAW = { circuit: drawCircuit, waves: drawWaves, particles: drawParticles, warp: drawWarp, beams: drawBeams, mesh: drawMesh, hyper: drawHyper, warp2: drawWarpV, warp3: drawWarpV, warp4: drawWarpV, warp5: drawWarpV, spiral: drawSpiral, galaxy: drawGalaxy, layers: drawLayers, wormhole: drawWormhole };
   function frame(now) {
     var dt = last ? Math.min((now - last) / 1000, .05) : 0; last = now;
     var m = root.dataset.bg;
@@ -271,7 +303,7 @@
     c.style.display = "block";
     if (m !== mode) { mode = m; S = {}; INIT[m](); }
     boost *= Math.exp(-dt / .35);
-    x.clearRect(0, 0, W, H);
+    if (m === "warp4") { x.fillStyle = light() ? "rgba(245,245,247,.22)" : "rgba(0,0,0,.18)"; x.fillRect(0, 0, W, H); } else x.clearRect(0, 0, W, H);
     DRAW[m](dt);
     requestAnimationFrame(frame);
   }
