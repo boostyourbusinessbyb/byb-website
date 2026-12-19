@@ -1,7 +1,7 @@
 // Headline animation + background. Defaults below; ?pick in the link shows a chooser.
 (function () {
   var root = document.documentElement;
-  var DEF_ANIM = "1", DEF_BG = "glow";
+  var DEF_ANIM = "1", DEF_BG = "morph3";
   var q = new URLSearchParams(location.search);
   function get(k, d) { if (!q.has("pick")) return q.get(k) || d; try { return q.get(k) || localStorage.getItem("byb-" + k) || d; } catch (e) { return q.get(k) || d; } }
   root.dataset.anim = get("anim", DEF_ANIM);

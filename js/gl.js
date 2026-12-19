@@ -127,12 +127,12 @@
     "void main(){float gx=mod(id," + GX + ".),gz=floor(id/" + GX + ".);",
     " float zoff=S*40.+T*.6+V*.5;float wz=gz/" + GZ + ".*14.;float wx=(gx/" + GX + ".-.5)*16.;",
     " float zz=mod(wz-zoff,14.);",
-    " float y=sin(wx*.6+zz*.5+T*1.2)*.35+sin(wx*.23-zz*.8+T*.7)*.45+cos((wx+zz)*.15+S*6.)*.6;",
+    " float y=sin(wx*.6+zz*.5+T*1.2)*.35+sin(wx*.23-zz*.8+T*.7)*.45+cos((wx+zz)*.15+T*.3)*.4;",
     " vec2 mp=vec2((M.x-.5)*10.,(1.-M.y)*8.+1.);float dm=length(vec2(wx,zz)-mp);y+=sin(dm*2.5-T*5.)*.25*exp(-dm*.35);",
-    " vec3 p=vec3(wx,y-1.6,zz+.6);",
+    " vec3 p=vec3(wx,y-1.35,zz+.6);",
     " float z=p.z;vec2 sc=vec2(p.x,p.y+.6)/z*1.6;sc.x*=R.y/R.x;",
     " gl_Position=vec4(sc,0.,1.);gl_PointSize=max(1.5,4.5/z*(R.y/900.)*3.);",
-    " vA=clamp(1.-zz/14.,0.,1.)*(.55+.45*clamp(y+.6,0.,1.));}"
+    " vA=(.25+.75*clamp(1.-zz/14.,0.,1.))*(.6+.4*clamp(y+.6,0.,1.));}"
   ].join("\n");
 
   var quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]), gl.STATIC_DRAW);
