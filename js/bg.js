@@ -2,13 +2,13 @@
 // Picked by <html data-bg="...">. Other values (glow, network, none...) are handled by CSS / main.js.
 (function () {
   var root = document.documentElement;
-  var MODES = { circuit: 1, waves: 1, particles: 1, warp: 1, beams: 1, mesh: 1 };
+  var MODES = { circuit: 1, waves: 1, particles: 1, warp: 1, beams: 1, mesh: 1, hyper: 1, spiral: 1, galaxy: 1, layers: 1, wormhole: 1 };
   var c = document.createElement("canvas"); c.id = "fx"; c.setAttribute("aria-hidden", "true");
   document.body.insertBefore(c, document.body.firstChild);
   var x = c.getContext("2d"), W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-  var mode = null, S = {}, last = 0, boost = 0, lastY = scrollY, mx = -1e4, my = -1e4;
+  var mode = null, S = {}, last = 0, boost = 0, sdir = 1, lastY = scrollY, mx = -1e4, my = -1e4;
   addEventListener("pointermove", function (e) { if (e.pointerType !== "touch") { mx = e.clientX * dpr; my = e.clientY * dpr; } }, { passive: true });
-  addEventListener("scroll", function () { var y = scrollY; boost = Math.min(6, boost + Math.abs(y - lastY) / 60); lastY = y; }, { passive: true });
+  addEventListener("scroll", function () { var y = scrollY; boost = Math.min(6, boost + Math.abs(y - lastY) / 60); if (y !== lastY) sdir = y > lastY ? 1 : -1; lastY = y; }, { passive: true });
   function light() { return root.dataset.theme === "light"; }
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function size() { W = c.width = innerWidth * dpr; H = c.height = innerHeight * dpr; mode = null; }
@@ -152,8 +152,118 @@
     x.globalCompositeOperation = "source-over";
   }
 
-  var INIT = { circuit: initCircuit, waves: initWaves, particles: initParticles, warp: initWarp, beams: initBeams, mesh: initMesh };
-  var DRAW = { circuit: drawCircuit, waves: drawWaves, particles: drawParticles, warp: drawWarp, beams: drawBeams, mesh: drawMesh };
+
+  /* ===== Warp family ===== */
+  function proj(s, cx, cy, f) { return [cx + s.x / s.z * f, cy + s.y / s.z * f]; }
+  function center() { return [W / 2 + (mx > 0 ? (mx - W / 2) * .12 : 0), H * .45 + (my > 0 ? (my - H / 2) * .12 : 0)]; }
+  function starCol(a, L) { return L ? "rgba(30,110,240," + a * .8 + ")" : "rgba(" + Math.round(150 + 105 * a) + "," + Math.round(200 + 55 * a) + ",255," + a + ")"; }
+
+  /* Hyperspace: dense, long streaks; scrolling jumps to light speed, scrolling up reverses */
+  function initHyper() { S.s = []; for (var i = 0; i < 700; i++) S.s.push({ x: rnd(-1, 1), y: rnd(-1, 1), z: rnd(.02, 1) }); S.v = .2; }
+  function drawHyper(dt) {
+    var L = light(), c = center(), f = Math.max(W, H) * .45;
+    S.v += ((.18 + boost * .9) * sdir - S.v) * (1 - Math.exp(-dt / .25));
+    var g = x.createRadialGradient(c[0], c[1], 0, c[0], c[1], Math.max(W, H) * .5);
+    g.addColorStop(0, "rgba(45,140,255," + Math.min(.35, .08 + boost * .05) + ")"); g.addColorStop(1, "rgba(45,140,255,0)");
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    var stretch = 1 + Math.abs(S.v) * 4;
+    S.s.forEach(function (s) {
+      var pz = s.z; s.z -= dt * S.v;
+      if (s.z <= .02) { s.x = rnd(-1, 1); s.y = rnd(-1, 1); s.z = 1; return; }
+      if (s.z > 1) { s.x = rnd(-1, 1); s.y = rnd(-1, 1); s.z = .03; return; }
+      var p = proj(s, c[0], c[1], f), tz = Math.min(1.05, s.z + (pz - s.z) * stretch * 3 + .004), q = [c[0] + s.x / tz * f, c[1] + s.y / tz * f];
+      var a = Math.min(1, (1 - s.z) * 1.3);
+      x.strokeStyle = starCol(a, L); x.lineWidth = Math.max(.6, (1 - s.z) * 3) * dpr;
+      x.beginPath(); x.moveTo(q[0], q[1]); x.lineTo(p[0], p[1]); x.stroke();
+    });
+  }
+
+  /* Spiral warp: stars swirl around you while flying in; scroll spins it faster */
+  function initSpiral() { S.s = []; for (var i = 0; i < 520; i++) { var a = rnd(0, 6.3), r = rnd(.1, 1); S.s.push({ a: a, r: r, z: rnd(.03, 1) }); } S.rot = 0; }
+  function drawSpiral(dt) {
+    var L = light(), c = center(), f = Math.max(W, H) * .42;
+    S.rot += dt * (.25 + boost * .5) * sdir;
+    S.s.forEach(function (s) {
+      var pz = s.z; s.z -= dt * (.13 + boost * .3);
+      if (s.z <= .03) { s.z = 1; s.a = rnd(0, 6.3); s.r = rnd(.1, 1); return; }
+      var a1 = s.a + S.rot + (1 - s.z) * 2.2, a0 = s.a + S.rot + (1 - pz) * 2.2 - .02;
+      var X = c[0] + Math.cos(a1) * s.r / s.z * f * .5, Y = c[1] + Math.sin(a1) * s.r / s.z * f * .5;
+      var PX = c[0] + Math.cos(a0) * s.r / (pz + .01) * f * .5, PY = c[1] + Math.sin(a0) * s.r / (pz + .01) * f * .5;
+      var al = Math.min(1, (1 - s.z) * 1.4);
+      x.strokeStyle = starCol(al, L); x.lineWidth = (1 - s.z) * 2.8 * dpr;
+      x.beginPath(); x.moveTo(PX, PY); x.lineTo(X, Y); x.stroke();
+    });
+  }
+
+  /* Galaxy: a huge spinning galaxy of stars; scrolling spins it and flies you into the middle */
+  function initGalaxy() {
+    S.s = []; for (var i = 0; i < 2200; i++) { var arm = i % 3, r = Math.pow(Math.random(), .7), a = arm * 2.094 + r * 5.5 + rnd(-.35, .35) * (1.2 - r); S.s.push({ r: r, a: a, y: rnd(-.04, .04) * (1 - r), b: rnd(.3, 1) }); }
+    S.rot = 0;
+  }
+  function drawGalaxy(dt) {
+    var L = light(), c = [W / 2, H * .48], sp = Math.min(1, scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight));
+    S.rot += dt * (.06 + boost * .25) * sdir;
+    var zoom = Math.max(W, H) * (.45 + sp * .9), tilt = .38 + sp * .5 + (my > 0 ? (my / H - .5) * .3 : 0);
+    var core = x.createRadialGradient(c[0], c[1], 0, c[0], c[1], zoom * .35);
+    core.addColorStop(0, L ? "rgba(45,140,255,.35)" : "rgba(180,220,255,.5)"); core.addColorStop(.3, "rgba(45,140,255,.18)"); core.addColorStop(1, "rgba(45,140,255,0)");
+    x.fillStyle = core; x.fillRect(0, 0, W, H);
+    S.s.forEach(function (s) {
+      var a = s.a + S.rot * (1.4 - s.r), X = Math.cos(a) * s.r, Z = Math.sin(a) * s.r;
+      var px = c[0] + X * zoom, py = c[1] + (Z * tilt + s.y) * zoom;
+      if (px < -5 || px > W + 5 || py < -5 || py > H + 5) return;
+      x.fillStyle = starCol(s.b * (1 - s.r * .5), L); x.fillRect(px, py, (1 + s.b) * dpr, (1 + s.b) * dpr);
+    });
+  }
+
+  /* Layers: 3 depths of stars that move with your scroll (parallax), plus shooting stars */
+  function initLayers() {
+    S.l = [0, 1, 2].map(function (k) { var a = []; for (var i = 0; i < 160; i++) a.push({ x: rnd(0, W), y: rnd(0, H * 3), r: (k + 1) * .7 * dpr, tw: rnd(0, 6.3) }); return a; });
+    S.sh = []; S.t = 0;
+  }
+  function drawLayers(dt) {
+    var L = light(); S.t += dt;
+    S.l.forEach(function (layer, k) {
+      var off = scrollY * dpr * (.15 + k * .35);
+      layer.forEach(function (s) {
+        var y = ((s.y - off) % (H * 3) + H * 3) % (H * 3); if (y > H) return;
+        var a = (.35 + k * .3) * (.6 + .4 * Math.sin(S.t * 2 + s.tw)), len = boost * (k + 1) * 6 * dpr;
+        x.strokeStyle = starCol(a, L); x.fillStyle = starCol(a, L);
+        if (len > 1) { x.lineWidth = s.r; x.beginPath(); x.moveTo(s.x, y); x.lineTo(s.x, y + len * sdir); x.stroke(); }
+        else { x.beginPath(); x.arc(s.x, y, s.r, 0, 6.3); x.fill(); }
+      });
+    });
+    if (Math.random() < dt * .8) S.sh.push({ x: rnd(W * .2, W * 1.1), y: rnd(-H * .1, H * .4), l: 0 });
+    S.sh = S.sh.filter(function (s) {
+      s.l += dt; var p = s.l / .9; if (p > 1) return false;
+      var hx = s.x - p * W * .45, hy = s.y + p * H * .45, g = x.createLinearGradient(hx + 120 * dpr, hy - 120 * dpr, hx, hy);
+      g.addColorStop(0, "rgba(124,196,255,0)"); g.addColorStop(1, L ? "rgba(30,110,240,.9)" : "rgba(255,255,255,.95)");
+      x.strokeStyle = g; x.lineWidth = 2 * dpr; x.beginPath(); x.moveTo(hx + 120 * dpr, hy - 120 * dpr); x.lineTo(hx, hy); x.stroke();
+      return true;
+    });
+  }
+
+  /* Wormhole: rings made of stars rushing at you, the whole tunnel bends toward your mouse */
+  function initWormhole() { S.r = []; for (var i = 0; i < 26; i++) S.r.push({ z: i / 26 + .02, a: rnd(0, 6.3) }); S.rot = 0; }
+  function drawWormhole(dt) {
+    var L = light(), f = Math.max(W, H) * .35, bx = mx > 0 ? (mx - W / 2) : 0, by = my > 0 ? (my - H / 2) : 0;
+    S.rot += dt * (.2 + boost * .3) * sdir;
+    S.r.forEach(function (r) {
+      r.z -= dt * (.12 + boost * .3);
+      if (r.z <= .02) { r.z = 1; r.a = rnd(0, 6.3); }
+      var k = 1 / r.z, cx = W / 2 + bx * (1 - r.z) * .6, cy = H * .45 + by * (1 - r.z) * .6, rad = f * .5 * k, al = Math.min(1, (1 - r.z) * 1.2);
+      for (var j = 0; j < 36; j++) {
+        var a = r.a + S.rot + j / 36 * 6.2832, px = cx + Math.cos(a) * rad, py = cy + Math.sin(a) * rad;
+        if (px < -10 || px > W + 10 || py < -10 || py > H + 10) continue;
+        var sz = (1 - r.z) * 3.2 * dpr + .5;
+        x.fillStyle = starCol(al, L); x.beginPath(); x.arc(px, py, sz, 0, 6.3); x.fill();
+      }
+    });
+    var g = x.createRadialGradient(W / 2 + bx * .1, H * .45 + by * .1, 0, W / 2, H * .45, f * .6);
+    g.addColorStop(0, "rgba(45,140,255,.35)"); g.addColorStop(1, "rgba(45,140,255,0)"); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  }
+
+  var INIT = { circuit: initCircuit, waves: initWaves, particles: initParticles, warp: initWarp, beams: initBeams, mesh: initMesh, hyper: initHyper, spiral: initSpiral, galaxy: initGalaxy, layers: initLayers, wormhole: initWormhole };
+  var DRAW = { circuit: drawCircuit, waves: drawWaves, particles: drawParticles, warp: drawWarp, beams: drawBeams, mesh: drawMesh, hyper: drawHyper, spiral: drawSpiral, galaxy: drawGalaxy, layers: drawLayers, wormhole: drawWormhole };
   function frame(now) {
     var dt = last ? Math.min((now - last) / 1000, .05) : 0; last = now;
     var m = root.dataset.bg;
