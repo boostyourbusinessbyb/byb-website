@@ -183,7 +183,30 @@ h1{font-size:clamp(52px,13vw,104px);line-height:1.03;font-weight:900;letter-spac
   .stats{bottom:28px}
 }
 
-@media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
-  .reveal{opacity:1;transform:none}
-}
+
+/* ---------- Extra motion ---------- */
+#net{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.55}
+[data-theme="light"] #net{opacity:.35}
+main,.foot,.nav{position:relative;z-index:1}
+.nav{position:fixed}
+.progress{position:fixed;top:0;inset-inline-start:0;height:2px;width:0;z-index:70;background:linear-gradient(90deg,#2D8CFF,#7CC4FF);box-shadow:0 0 12px #2D8CFF}
+.caret{display:inline-block;width:3px;height:.8em;background:var(--blue);margin-inline-start:6px;vertical-align:-.05em;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.words .w{display:inline-block;opacity:0;transform:translateY(.5em);filter:blur(6px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1),filter .7s ease}
+.words.in .w{opacity:1;transform:none;filter:none}
+.card{position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(220px circle at var(--mx,50%) var(--my,50%),rgba(45,140,255,.22),transparent 60%)}
+.card:hover::before,.card.lit::before{opacity:1}
+.marquee{position:relative;z-index:1;overflow:hidden;border-block:1px solid var(--line);margin-top:70px;padding:16px 0;direction:ltr}
+.track{display:flex;align-items:center;gap:28px;width:max-content;animation:marq 22s linear infinite;font-size:clamp(22px,5vw,36px);font-weight:900;white-space:nowrap}
+.track i{width:10px;height:10px;border-radius:50%;background:var(--blue);box-shadow:0 0 12px var(--blue)}
+.track span:nth-of-type(even){color:var(--ink-2)}
+@keyframes marq{to{transform:translateX(-50%)}}
+.btn{position:relative;overflow:hidden}
+.btn::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);animation:shine 3.2s ease-in-out infinite}
+@keyframes shine{0%,60%{left:-60%}100%{left:130%}}
+.ic{transition:transform .4s}
+.card:hover .ic{transform:rotate(-8deg) scale(1.1)}
+.steps li{transition:background .3s}
+.steps li.in .n{animation:pop .6s ease}
+@keyframes pop{40%{transform:scale(1.6);text-shadow:0 0 14px var(--blue)}}
