@@ -346,8 +346,13 @@
 
   var INIT = { circuit: initCircuit, waves: initWaves, particles: initParticles, warp: initWarp, beams: initBeams, mesh: initMesh, hyper: initHyper, warp2: initWarpV, warp3: initWarpV, warp4: initWarpV, warp5: initWarpV, spiral: initSpiral, galaxy: initGalaxy, nebula: initNebula, blackhole: initBlackhole, layers: initLayers, wormhole: initWormhole };
   var DRAW = { circuit: drawCircuit, waves: drawWaves, particles: drawParticles, warp: drawWarp, beams: drawBeams, mesh: drawMesh, hyper: drawHyper, warp2: drawWarpV, warp3: drawWarpV, warp4: drawWarpV, warp5: drawWarpV, spiral: drawSpiral, galaxy: drawGalaxy, nebula: drawNebula, blackhole: drawBlackhole, layers: drawLayers, wormhole: drawWormhole };
+  var lastAct = performance.now(), calm = 1;
+  ["scroll", "pointermove", "pointerdown", "touchmove", "wheel", "keydown"].forEach(function (ev) { addEventListener(ev, function () { lastAct = performance.now(); }, { passive: true }); });
   function frame(now) {
     var dt = last ? Math.min((now - last) / 1000, .05) : 0; last = now;
+    var idle = now - lastAct > 1500;
+    calm += ((idle ? .15 : 1) - calm) * (1 - Math.exp(-dt / (idle ? 1.2 : .35)));
+    dt *= calm;
     var m = root.dataset.bg;
     if (!MODES[m]) { if (mode) { x.clearRect(0, 0, W, H); mode = null; } c.style.display = "none"; requestAnimationFrame(frame); return; }
     c.style.display = "block";

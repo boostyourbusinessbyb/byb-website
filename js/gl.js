@@ -176,19 +176,25 @@
   }
   addEventListener("resize", function () { if (mode) size(); });
 
+  // Calm mode: when the visitor stops scrolling / moving the mouse (reading), the background slows right down
+  var lastAct = performance.now(), calm = 1, simT = 0;
+  ["scroll", "pointermove", "pointerdown", "touchmove", "wheel", "keydown"].forEach(function (ev) { addEventListener(ev, function () { lastAct = performance.now(); }, { passive: true }); });
   var t0 = performance.now(), last = 0;
   function frame(now) {
     var m = root.dataset.bg;
     if (!MODES[m]) { c.style.display = "none"; mode = null; setTimeout(function () { requestAnimationFrame(frame); }, 300); return; }
     if (m !== mode) { mode = m; c.style.display = "block"; size(); }
     var dt = last ? Math.min((now - last) / 1000, .05) : 0; last = now;
+    var idle = now - lastAct > 1500;
+    calm += ((idle ? .15 : 1) - calm) * (1 - Math.exp(-dt / (idle ? 1.2 : .35)));
+    simT += dt * calm;
     var max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
     sp = Math.min(1, Math.max(0, scrollY / max));
     spS += (sp - spS) * (1 - Math.exp(-dt / .25));
     velS += (Math.min(4, Math.abs(vel) / 40) - velS) * (1 - Math.exp(-dt / .2)); vel *= Math.exp(-dt / .1);
     mxS += (mx - mxS) * (1 - Math.exp(-dt / .3)); myS += (my - myS) * (1 - Math.exp(-dt / .3));
     var pr = get(m); gl.useProgram(pr.p);
-    gl.uniform2f(pr.u.R, W, H); gl.uniform1f(pr.u.T, (now - t0) / 1000); gl.uniform1f(pr.u.S, spS); gl.uniform1f(pr.u.V, velS); gl.uniform2f(pr.u.M, mxS, myS);
+    gl.uniform2f(pr.u.R, W, H); gl.uniform1f(pr.u.T, simT); gl.uniform1f(pr.u.S, spS); gl.uniform1f(pr.u.V, velS); gl.uniform2f(pr.u.M, mxS, myS);
     gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
     if (POINTS[m]) {
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
