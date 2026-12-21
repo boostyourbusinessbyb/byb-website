@@ -341,3 +341,97 @@ html:not([data-bg="glow"]) .bgfx u,html:not([data-bg="glow"]) .bgfx s{display:no
 .wm-sa small{font-size:11px;letter-spacing:.5em;color:var(--ink-2);margin-top:6px;font-weight:600}
 [data-theme="light"] .cl-logo{background:radial-gradient(circle at 50% 40%,#1a1c23,#0b0c10)}
 .cl-logo img~.wm{display:none}
+
+/* ================= Hero redesign options: <html data-hero="1|2|3|4"> ================= */
+.rot{display:none}
+@keyframes rotw{0%,20%{transform:translateY(0)}25%,45%{transform:translateY(-100%)}50%,70%{transform:translateY(-200%)}75%,95%{transform:translateY(-300%)}100%{transform:translateY(0)}}
+
+/* 1 — Split: big head on one side, words on the other */
+[data-hero^="1"] .hero{justify-content:center}
+[data-hero^="1"] .hero-head{width:min(70vw,300px)}
+@media (min-width:900px){
+  [data-hero^="1"] .hero{display:grid;grid-template-columns:1.1fr .9fr;grid-template-rows:1fr auto;align-items:center;text-align:start;padding:120px 7vw 40px;column-gap:4vw}
+  [data-hero^="1"] .hero-txt{grid-column:1;grid-row:1}
+  [data-hero^="1"] .hero-head{grid-column:2;grid-row:1;width:min(34vw,460px);margin:0 auto}
+  [data-hero^="1"] .hl{font-size:clamp(64px,7.4vw,124px)}
+  [data-hero^="1"] .cta{justify-content:flex-start}
+  [data-hero^="1"] .stats{grid-column:1/-1;grid-row:2;max-width:none;justify-content:flex-start;gap:70px;margin:0;padding-top:30px;border-top:1px solid var(--line)}
+  [data-hero^="1"] .hl-line{margin-inline:0}
+}
+
+/* 2 — Head behind the words: huge glowing head, headline over it */
+[data-hero="2"] .hero{justify-content:center}
+[data-hero="2"] .hero-head{position:absolute;top:50%;left:50%;transform:translate(-50%,-54%)!important;width:min(115vw,760px);opacity:.42;margin:0;animation:none}
+[data-hero="2"] .hero-head::before{inset:-5%;background:radial-gradient(closest-side,rgba(45,140,255,.35),transparent 70%)}
+[data-hero="2"] .hero-txt{margin-top:auto}
+[data-hero="2"] .hl{font-size:clamp(56px,10vw,150px);text-shadow:0 10px 60px rgba(0,0,0,.6)}
+[data-hero="2"] .stats{margin-top:40px}
+
+/* 3 — Statement: giant words, small head badge, rotating services */
+[data-hero="3"] .hero{justify-content:center}
+[data-hero="3"] .hero-head{width:64px;margin-bottom:18px;animation:none}
+[data-hero="3"] .hero-head::before{inset:-60%}
+[data-hero="3"] .hero-txt .eb{display:inline-flex;padding:7px 16px;border:1px solid var(--line);border-radius:99px;background:rgba(45,140,255,.08);color:var(--ink)}
+[data-hero="3"] .hl{font-size:clamp(60px,13vw,200px);line-height:.92;letter-spacing:-.03em}
+[data-hero="3"] .hl-line{display:none}
+[data-hero="3"] .sub{display:none}
+[data-hero="3"] .rot{display:block;height:1.3em;overflow:hidden;font-size:clamp(22px,3.2vw,40px);font-weight:800;color:var(--blue);margin-top:18px}
+[data-hero="3"] .rot span{display:block;height:1.3em;animation:rotw 8s cubic-bezier(.7,0,.2,1) infinite}
+[data-hero="3"] .stats{margin-top:46px}
+
+/* 4 — Cinematic: head huge and cut off at the side, words at the bottom */
+[data-hero="4"] .hero{justify-content:flex-end;text-align:start;align-items:stretch;padding-bottom:40px}
+[data-hero="4"] .hero-head{position:absolute;top:8%;inset-inline-start:-12%;width:min(110vw,820px);opacity:.9;margin:0;animation:float 9s ease-in-out infinite}
+[data-hero="4"] .hero-txt{max-width:900px}
+[data-hero="4"] .hl{font-size:clamp(58px,9vw,140px)}
+[data-hero="4"] .cta{justify-content:flex-start}
+[data-hero="4"] .hl-line{margin-inline:0}
+[data-hero="4"] .stats{justify-content:flex-start;gap:60px;max-width:none;margin:30px 0 0;padding-top:0}
+@media (min-width:900px){
+  [data-hero="4"] .hero{padding:0 7vw 60px}
+  [data-hero="4"] .hero-head{inset-inline-start:auto;inset-inline-end:-6%;top:6%;width:min(52vw,760px)}
+}
+@media (max-width:899px){[data-hero="4"] .hero-head{inset-inline-start:auto;inset-inline-end:-25%;top:12%;opacity:.55}}
+
+/* Split family: head always on the LEFT, words on the right */
+@media (min-width:900px){
+  html[dir="rtl"][data-hero^="1"] .hero-txt{grid-column:1}
+  html[dir="rtl"][data-hero^="1"] .hero-head{grid-column:2}
+  html[dir="ltr"][data-hero^="1"] .hero{grid-template-columns:.9fr 1.1fr}
+  html[dir="ltr"][data-hero^="1"] .hero-txt{grid-column:2}
+  html[dir="ltr"][data-hero^="1"] .hero-head{grid-column:1}
+}
+.orbits,.trust{display:none}
+
+/* 1b — Orbits: glowing rings spinning around the head */
+[data-hero="1b"] .orbits{display:block;position:absolute;inset:-18%;pointer-events:none}
+[data-hero="1b"] .orbits i{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(45,140,255,.35);animation:spin 18s linear infinite}
+[data-hero="1b"] .orbits i:nth-child(2){inset:9%;border-style:dashed;border-color:rgba(124,196,255,.3);animation-duration:26s;animation-direction:reverse}
+[data-hero="1b"] .orbits i:nth-child(3){inset:-9%;border-color:rgba(45,140,255,.15);animation-duration:40s}
+[data-hero="1b"] .orbits i::before{content:"";position:absolute;top:-5px;left:50%;width:10px;height:10px;border-radius:50%;background:#7CC4FF;box-shadow:0 0 16px 4px #2D8CFF}
+[data-hero="1b"] .orbits i:nth-child(2)::before{top:auto;bottom:-4px;width:7px;height:7px}
+@keyframes spin{to{transform:rotate(360deg)}}
+[data-hero="1b"] .hero-txt .eb{display:inline-flex;padding:7px 16px;border:1px solid var(--line);border-radius:99px;background:rgba(45,140,255,.08);color:var(--ink)}
+
+/* 1c — Glass: head inside a glowing glass circle, numbers as glass chips, rotating services */
+[data-hero="1c"] .hero-head{border-radius:50%;padding:7%;background:radial-gradient(circle at 50% 40%,rgba(45,140,255,.18),rgba(255,255,255,.02) 70%);border:1px solid rgba(124,196,255,.25);box-shadow:0 0 80px rgba(45,140,255,.25),inset 0 0 60px rgba(45,140,255,.15);backdrop-filter:blur(6px)}
+[data-hero="1c"] .hero-head img{position:relative;inset:auto}
+[data-hero="1c"] .hero-head .h-flow{position:absolute;top:7%;left:7%;width:86%;height:86%}
+[data-hero="1c"] .sub{display:none}
+[data-hero="1c"] .rot{display:block;height:1.3em;overflow:hidden;font-size:clamp(22px,2.6vw,36px);font-weight:800;color:var(--blue);margin-top:14px}
+[data-hero="1c"] .rot span{display:block;height:1.3em;animation:rotw 8s cubic-bezier(.7,0,.2,1) infinite}
+[data-hero="1c"] .stats>div{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:16px;padding:14px 22px;backdrop-filter:blur(8px)}
+@media (min-width:900px){[data-hero="1c"] .stats{border-top:0;gap:14px}}
+
+/* 1d — Scan + clients: a light line scans the head, client logos under the words */
+[data-hero="1d"] .hero-head{overflow:hidden}
+[data-hero="1d"] .hero-head::after{content:"";position:absolute;left:-10%;right:-10%;height:18%;background:linear-gradient(to bottom,transparent,rgba(124,196,255,.55),transparent);mix-blend-mode:screen;animation:scan 3.2s ease-in-out infinite}
+@keyframes scan{0%{top:-20%}100%{top:105%}}
+[data-hero="1d"] .hl .l2{position:relative}
+[data-hero="1d"] .trust{display:block;margin-top:34px}
+[data-hero="1d"] .trust p{font-size:12px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+[data-hero="1d"] .trust div{display:flex;align-items:center;gap:26px;margin-top:12px;flex-wrap:wrap;justify-content:center}
+@media (min-width:900px){[data-hero="1d"] .trust div{justify-content:flex-start}}
+[data-hero="1d"] .trust img{height:26px;width:auto;opacity:.7;filter:grayscale(1) brightness(1.6);transition:.3s}
+[data-hero="1d"] .trust img:hover{opacity:1;filter:none}
+[data-hero="1d"] .trust b{font-family:Georgia,serif;color:#cfcfcf;opacity:.7;font-size:16px}

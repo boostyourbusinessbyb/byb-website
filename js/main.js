@@ -325,6 +325,22 @@
     requestAnimationFrame(frame);
   })();
 
+  /* ---------- Logo = back to top; in-page links scroll smoothly and keep the address clean ---------- */
+  document.querySelectorAll('a[href^="#"]').forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      var id = a.getAttribute("href");
+      if (!id || id.charAt(0) !== "#" || id === "#") return;
+      e.preventDefault();
+      if (id === "#top") scrollTo({ top: 0, behavior: "smooth" });
+      else { var t = document.querySelector(id); if (t) t.scrollIntoView({ behavior: "smooth" }); }
+      if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+    });
+  });
+  if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+
+  /* ---------- Hero design picker (?hero=1..4) ---------- */
+  (function () { var h = new URLSearchParams(location.search).get("hero"); if (h) root.setAttribute("data-hero", h); })();
+
   /* ---------- Border glow: edge lights up toward the pointer ---------- */
   document.querySelectorAll(".card, .tabs, .form label").forEach(function (el) {
     el.classList.add("bglow");
