@@ -335,8 +335,7 @@
     if (q.get("gclid") || /google/.test(t)) return "google";
     if (q.get("ttclid") || /tiktok/.test(t)) return "tiktok";
     if (/whatsapp|wa\.me/.test(t)) return "whatsapp";
-    if (!t || t.indexOf(location.hostname) > -1) return "direct";
-    return "other";
+    return "direct";
   }
   try { if (!sessionStorage.getItem("byb-src") || location.search) sessionStorage.setItem("byb-src", detectSource()); } catch (e) {}
   function leadSource() { try { return sessionStorage.getItem("byb-src") || detectSource(); } catch (e) { return detectSource(); } }

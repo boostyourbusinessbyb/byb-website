@@ -55,7 +55,7 @@ h2{font-size:28px;font-weight:900}
 .lhead{font-size:12px;color:var(--mut);font-weight:700;cursor:default;border-bottom:1px solid var(--line)}
 .lrow b{font-size:15px}
 .phone{direction:ltr;text-align:start}
-.need{color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.need{text-align:left;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pill{display:inline-block;padding:4px 12px;border-radius:99px;font-size:12px;font-weight:800;border:0}
 .p-new{background:rgba(45,140,255,.15);color:var(--blue2)}
 .p-talked{background:rgba(255,179,64,.14);color:var(--warn)}
@@ -76,6 +76,24 @@ th{font-size:12px;color:var(--mut);font-weight:700;text-align:start;padding:12px
 td{padding:13px 18px;border-bottom:1px solid var(--line)}
 tr:last-child td{border-bottom:0}
 .x{color:var(--mut);font-size:18px;padding:0 6px}
+.fbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px}
+.fbar .in{width:auto}
+.search{flex:1;min-width:200px}
+.hotbtn{display:inline-flex;align-items:center;gap:6px}
+.chip.hoton{background:rgba(255,120,40,.16);border-color:#ff7a2e;color:#ffa463}
+.flame{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;color:#3a3d45;flex:none}
+.flame.on{color:#ff7a2e;background:rgba(255,120,40,.12)}
+.nm{display:flex;align-items:center;gap:8px;min-width:0}
+.nm b{text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn.ghost{background:var(--s2);border:1px solid var(--line);color:var(--ink)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:grid;place-items:center;z-index:20;padding:16px}
+.modal form{width:min(520px,100%);background:var(--s);border:1px solid var(--line);border-radius:22px;padding:22px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modal label{display:grid;gap:5px;font-size:12px;color:var(--mut);font-weight:700}
+.modal .wide{grid-column:1/-1}
+.mnav{display:flex;align-items:center;gap:6px;background:var(--s2);border:1px solid var(--line);border-radius:12px;padding:4px}
+.mnav button{width:36px;height:36px;border-radius:9px;font-size:18px;color:var(--ink)}
+.mnav button:hover{background:var(--line)}
+.mnav b{min-width:140px;text-align:center;font-size:15px}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--s2);border:1px solid var(--line);padding:10px 18px;border-radius:12px;font-size:14px;z-index:9;transition:opacity .3s}
 /* phone */
 @media (max-width:820px){
@@ -128,16 +146,24 @@ tr:last-child td{border-bottom:0}
     <section id="leads">
       <div class="top">
         <div><h2>Leads</h2><p class="muted" style="font-size:14px">Everyone who fills the form on the website shows up here</p></div>
-        <div class="chips" id="filters">
-          <button class="chip on" data-f="all">All</button><button class="chip" data-f="new">New</button><button class="chip" data-f="talked">Contacted</button><button class="chip" data-f="won">Won</button><button class="chip" data-f="lost">Lost</button>
-        </div>
+        <button class="btn" id="addLeadBtn">+ Add lead</button>
       </div>
       <div class="stats" style="margin-top:18px">
         <div class="st"><b id="sToday">0</b><span>New today</span></div>
         <div class="st"><b id="sMonth">0</b><span>This month</span></div>
         <div class="st"><b id="sWon" style="color:var(--good)">0</b><span>Won this month</span></div>
       </div>
-      <div class="box" style="margin-top:18px">
+      <div class="fbar">
+        <input class="in search" id="q" type="search" placeholder="Search name, phone or need…">
+        <select class="in" id="fSource"><option value="all">All sources</option><option value="facebook">Facebook</option><option value="instagram">Instagram</option><option value="google">Google</option><option value="tiktok">TikTok</option><option value="whatsapp">WhatsApp</option><option value="direct">Website</option></select>
+        <select class="in" id="fPeriod"><option value="all">All time</option><option value="today">Today</option><option value="week">Last 7 days</option><option value="month">This month</option><option value="last">Last month</option></select>
+        <button class="chip hotbtn" id="fHot"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2s5 4.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 1-3.5S9 11 11 11c0-4 1-9 1-9z"/></svg>Hot only</button>
+      </div>
+      <div class="chips" id="filters" style="margin-top:10px">
+        <button class="chip on" data-f="all">All</button><button class="chip" data-f="new">New</button><button class="chip" data-f="talked">Contacted</button><button class="chip" data-f="won">Won</button><button class="chip" data-f="lost">Lost</button>
+        <span class="muted" id="count" style="font-size:13px;align-self:center;margin-inline-start:6px"></span>
+      </div>
+      <div class="box" style="margin-top:12px">
         <div class="lrow lhead"><span>Name</span><span>Phone</span><span>Needs</span><span>Source</span><span>When</span><span>Status</span><span></span></div>
         <div id="leadList"><p class="empty">Loading…</p></div>
       </div>
@@ -147,7 +173,7 @@ tr:last-child td{border-bottom:0}
     <section id="mkt" class="hide">
       <div class="top">
         <div><h2>Marketing</h2><p class="muted" style="font-size:14px">What you spent, and what came back</p></div>
-        <input class="in" type="month" id="month" style="width:180px">
+        <div class="mnav"><button id="mPrev" aria-label="Previous month">‹</button><b id="mLabel"></b><button id="mNext" aria-label="Next month">›</button></div>
       </div>
       <div class="stats" style="margin-top:18px">
         <div class="st big"><span>Spent</span><b id="mSpent">0 EGP</b><span>on ads</span></div>
@@ -157,9 +183,8 @@ tr:last-child td{border-bottom:0}
       <div class="box" style="margin-top:18px">
         <form class="add" id="spendForm">
           <b style="font-size:15px">Add ad spend</b>
-          <select class="in" name="platform" required><option value="facebook">Facebook</option><option value="instagram">Instagram</option><option value="google">Google</option><option value="tiktok">TikTok</option><option value="other">Other</option></select>
+          <select class="in" name="platform" required><option value="facebook">Facebook</option><option value="instagram">Instagram</option><option value="google">Google</option><option value="tiktok">TikTok</option></select>
           <input class="in" name="amount" type="number" min="1" step="1" inputmode="numeric" placeholder="Amount (EGP)" required>
-          <input class="in" name="spent_on" type="date" required>
           <button class="btn" type="submit">+ Add</button>
         </form>
       </div>
@@ -173,6 +198,20 @@ tr:last-child td{border-bottom:0}
   </main>
 </div>
 
+<div class="modal hide" id="leadModal">
+  <form id="leadForm">
+    <h3 class="wide" style="font-size:20px">Add lead</h3>
+    <label>Name<input class="in" name="name" required minlength="2" maxlength="100"></label>
+    <label>Phone<input class="in" name="phone" required minlength="5" maxlength="30" inputmode="tel" dir="ltr"></label>
+    <label class="wide">Needs<input class="in" name="need" maxlength="1000" placeholder="e.g. website for a car showroom"></label>
+    <label>Source<select class="in" name="source"><option value="facebook">Facebook</option><option value="instagram">Instagram</option><option value="google">Google</option><option value="tiktok">TikTok</option><option value="whatsapp">WhatsApp</option><option value="direct">Website</option></select></label>
+    <label>Status<select class="in" name="status"><option value="new">New</option><option value="talked">Contacted</option><option value="won">Won</option><option value="lost">Lost</option></select></label>
+    <label>Deal value (EGP)<input class="in" name="deal" type="number" min="0" step="1" inputmode="numeric" placeholder="if won"></label>
+    <label style="flex-direction:row;display:flex;align-items:center;gap:8px;align-self:end;padding-bottom:12px"><input type="checkbox" name="hot" style="width:18px;height:18px"> Hot lead</label>
+    <label class="wide">Notes<input class="in" name="notes" maxlength="2000"></label>
+    <div class="wide" style="display:flex;gap:10px;justify-content:flex-end"><button type="button" class="btn ghost" id="leadCancel">Cancel</button><button class="btn" type="submit">Add lead</button></div>
+  </form>
+</div>
 <div class="toast hide" id="toast"></div>
 
 <script src="../js/config.js"></script>
@@ -183,10 +222,10 @@ tr:last-child td{border-bottom:0}
   var C = window.BYB_CONFIG || {};
   var sb = supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY);
   var $ = function (s) { return document.querySelector(s); };
-  var SRC = { facebook: "Facebook", instagram: "Instagram", google: "Google", tiktok: "TikTok", whatsapp: "WhatsApp", direct: "Direct", other: "Other" };
-  var PLAT = { facebook: "Facebook", instagram: "Instagram", google: "Google", tiktok: "TikTok", other: "Other" };
+  var SRC = { facebook: "Facebook", instagram: "Instagram", google: "Google", tiktok: "TikTok", whatsapp: "WhatsApp", direct: "Website" };
+  var PLAT = { facebook: "Facebook", instagram: "Instagram", google: "Google", tiktok: "TikTok" };
   var ST = { new: "New", talked: "Contacted", won: "Won", lost: "Lost" };
-  var leads = [], spend = [], filter = "all", open = null;
+  var leads = [], spend = [], filter = "all", open = null, hotOnly = false;
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function money(n) { return Math.round(n || 0).toLocaleString("en-US") + " EGP"; }
@@ -234,7 +273,7 @@ tr:last-child td{border-bottom:0}
 
   /* ---------- leads ---------- */
   async function loadLeads() {
-    var r = await sb.from("contact_submissions").select("id,created_at,name,phone,need,source,status,deal_value,notes").order("created_at", { ascending: false }).limit(1000);
+    var r = await sb.from("contact_submissions").select("id,created_at,name,phone,need,source,status,deal_value,notes,is_hot").order("created_at", { ascending: false }).limit(1000);
     if (r.error) { $("#leadList").innerHTML = '<p class="empty">Couldn\'t load. Try again.</p>'; return; }
     leads = r.data || []; renderLeads(); if (!$("#mkt").classList.contains("hide")) renderMkt();
   }
@@ -245,14 +284,29 @@ tr:last-child td{border-bottom:0}
     $("#sWon").textContent = leads.filter(function (l) { return l.status === "won" && monthKey(l.created_at) === mk; }).length;
     var nNew = leads.filter(function (l) { return l.status === "new"; }).length;
     $("#newBadge").textContent = nNew; $("#newBadge").classList.toggle("hide", !nNew);
-    var list = leads.filter(function (l) { return filter === "all" || l.status === filter; });
+    var q = $("#q").value.trim().toLowerCase(), fs = $("#fSource").value, fp = $("#fPeriod").value;
+    var d0 = new Date(); d0.setHours(0, 0, 0, 0);
+    var lastM = new Date(now.getFullYear(), now.getMonth() - 1, 1), lastK = monthKey(lastM);
+    var list = leads.filter(function (l) {
+      if (filter !== "all" && l.status !== filter) return false;
+      if (fs !== "all" && l.source !== fs) return false;
+      if (hotOnly && !l.is_hot) return false;
+      var c = new Date(l.created_at);
+      if (fp === "today" && c < d0) return false;
+      if (fp === "week" && Date.now() - c > 7 * 864e5) return false;
+      if (fp === "month" && monthKey(c) !== mk) return false;
+      if (fp === "last" && monthKey(c) !== lastK) return false;
+      if (q && (l.name + " " + l.phone + " " + (l.need || "") + " " + (l.notes || "")).toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+    $("#count").textContent = list.length + " of " + leads.length;
     if (!list.length) { $("#leadList").innerHTML = '<p class="empty">' + (leads.length ? "No leads here" : "No leads yet. When someone fills the website form, they show up here.") + '</p>'; return; }
     $("#leadList").innerHTML = list.map(function (l) {
       var stSel = '<select class="pill p-' + l.status + '" data-act="status" data-id="' + l.id + '">' + Object.keys(ST).map(function (k) { return '<option value="' + k + '"' + (k === l.status ? " selected" : "") + ">" + ST[k] + "</option>"; }).join("") + "</select>";
       var srcSel = '<select class="in" data-act="source" data-id="' + l.id + '">' + Object.keys(SRC).map(function (k) { return '<option value="' + k + '"' + (k === l.source ? " selected" : "") + ">" + SRC[k] + "</option>"; }).join("") + "</select>";
       return '<div class="lead' + (open === l.id ? " open" : "") + '" data-id="' + l.id + '">' +
         '<div class="lrow" data-act="toggle" data-id="' + l.id + '">' +
-          '<b class="c-name" dir="auto">' + esc(l.name) + '</b>' +
+          '<span class="c-name nm"><button class="flame' + (l.is_hot ? " on" : "") + '" data-act="hot" data-id="' + l.id + '" title="Hot lead"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2s5 4.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 1-3.5S9 11 11 11c0-4 1-9 1-9z"/></svg></button><b dir="auto">' + esc(l.name) + '</b></span>' +
           '<span class="c-phone phone">' + esc(l.phone) + '</span>' +
           '<span class="c-need need" dir="auto">' + esc(l.need || "—") + '</span>' +
           '<span class="c-src muted">' + (SRC[l.source] || "—") + '</span>' +
@@ -278,7 +332,8 @@ tr:last-child td{border-bottom:0}
   $("#leadList").addEventListener("click", async function (e) {
     var t = e.target.closest("[data-act]"); if (!t) return;
     var id = +t.dataset.id, act = t.dataset.act;
-    if (act === "toggle" && !e.target.closest("select,a")) { open = open === id ? null : id; renderLeads(); }
+    if (act === "hot") { var hl = leads.find(function (x) { return x.id === id; }); if (await update(id, { is_hot: !hl.is_hot })) renderLeads(); return; }
+    if (act === "toggle" && !e.target.closest("select,a,button")) { open = open === id ? null : id; renderLeads(); }
     if (act === "save") {
       var box = t.closest(".lead"), deal = box.querySelector('[data-f="deal"]').value, patch = { notes: box.querySelector('[data-f="notes"]').value.trim() || null, deal_value: deal === "" ? null : Math.max(0, +deal) };
       if (patch.deal_value && leads.find(function (x) { return x.id === id; }).status !== "won") patch.status = "won";
@@ -302,25 +357,44 @@ tr:last-child td{border-bottom:0}
     }
     if (t.dataset.act === "source") { if (await update(id, { source: t.value })) toast("Updated"); }
   });
+  ["#q", "#fSource", "#fPeriod"].forEach(function (s) { $(s).addEventListener("input", renderLeads); });
+  $("#fHot").addEventListener("click", function () { hotOnly = !hotOnly; this.classList.toggle("hoton", hotOnly); renderLeads(); });
+  /* add lead manually */
+  $("#addLeadBtn").addEventListener("click", function () { $("#leadModal").classList.remove("hide"); $("#leadForm").name.focus(); });
+  $("#leadCancel").addEventListener("click", function () { $("#leadModal").classList.add("hide"); });
+  $("#leadModal").addEventListener("click", function (e) { if (e.target === this) this.classList.add("hide"); });
+  $("#leadForm").addEventListener("submit", async function (e) {
+    e.preventDefault(); var f = e.target, b = f.querySelector('[type=submit]'); b.disabled = true;
+    var row = { name: f.name.value.trim(), phone: f.phone.value.trim(), need: f.need.value.trim() || null, source: f.source.value, status: f.status.value,
+      deal_value: f.deal.value === "" ? null : Math.max(0, +f.deal.value), notes: f.notes.value.trim() || null, is_hot: f.hot.checked, language: "en" };
+    var r = await sb.from("contact_submissions").insert(row).select("id,created_at,name,phone,need,source,status,deal_value,notes,is_hot").single();
+    b.disabled = false;
+    if (r.error) return toast("Not added. Check name and phone.");
+    leads.unshift(r.data); f.reset(); $("#leadModal").classList.add("hide"); renderLeads(); toast("Lead added");
+  });
   $("#filters").addEventListener("click", function (e) {
-    var c = e.target.closest(".chip"); if (!c) return; filter = c.dataset.f;
-    document.querySelectorAll("#filters .chip").forEach(function (x) { x.classList.toggle("on", x === c); }); renderLeads();
+    var c = e.target.closest(".chip"); if (!c || !c.dataset.f) return; filter = c.dataset.f;
+    document.querySelectorAll("#filters .chip[data-f]").forEach(function (x) { x.classList.toggle("on", x === c); }); renderLeads();
   });
 
   /* ---------- marketing ---------- */
-  var now = new Date(); $("#month").value = monthKey(now);
-  $("#spendForm").spent_on.value = now.toISOString().slice(0, 10);
-  $("#month").addEventListener("change", renderMkt);
+  var now = new Date(), curM = new Date(now.getFullYear(), now.getMonth(), 1);
+  function setMonth(d) { curM = d; $("#mLabel").textContent = d.toLocaleDateString("en-GB", { month: "long", year: "numeric" }); renderMkt(); }
+  $("#mPrev").addEventListener("click", function () { setMonth(new Date(curM.getFullYear(), curM.getMonth() - 1, 1)); });
+  $("#mNext").addEventListener("click", function () { setMonth(new Date(curM.getFullYear(), curM.getMonth() + 1, 1)); });
+  $("#mLabel").textContent = curM.toLocaleDateString("en-GB", { month: "long", year: "numeric" });
   async function loadSpend() {
     var r = await sb.from("marketing_spend").select("id,spent_on,platform,amount").order("spent_on", { ascending: false }).limit(2000);
     if (!r.error) { spend = r.data || []; renderMkt(); }
   }
   $("#spendForm").addEventListener("submit", async function (e) {
     e.preventDefault(); var f = e.target, b = f.querySelector("button"); b.disabled = true;
-    var r = await sb.from("marketing_spend").insert({ platform: f.platform.value, amount: +f.amount.value, spent_on: f.spent_on.value }).select("id,spent_on,platform,amount").single();
+    var isCur = monthKey(curM) === monthKey(new Date());
+    var day = isCur ? new Date() : curM, iso = day.getFullYear() + "-" + String(day.getMonth() + 1).padStart(2, "0") + "-" + String(day.getDate()).padStart(2, "0");
+    var r = await sb.from("marketing_spend").insert({ platform: f.platform.value, amount: +f.amount.value, spent_on: iso }).select("id,spent_on,platform,amount").single();
     b.disabled = false;
     if (r.error) return toast("Not added, check the amount");
-    spend.unshift(r.data); f.amount.value = ""; $("#month").value = monthKey(r.data.spent_on); renderMkt(); toast("Added");
+    spend.unshift(r.data); f.amount.value = ""; renderMkt(); toast("Added");
   });
   $("#spendList").addEventListener("click", async function (e) {
     var t = e.target.closest("[data-del]"); if (!t || !confirm("Delete this entry?")) return;
@@ -330,7 +404,7 @@ tr:last-child td{border-bottom:0}
   });
   function roiTxt(inc, sp) { return sp > 0 ? (inc / sp).toFixed(1).replace(/\.0$/, "") + "x" : "—"; }
   function renderMkt() {
-    var mk = $("#month").value;
+    var mk = monthKey(curM);
     var sp = spend.filter(function (s) { return String(s.spent_on).slice(0, 7) === mk; });
     var ld = leads.filter(function (l) { return monthKey(l.created_at) === mk; });
     var won = ld.filter(function (l) { return l.status === "won"; });
@@ -340,16 +414,16 @@ tr:last-child td{border-bottom:0}
     $("#mRoi").textContent = roiTxt(totI, totS);
     $("#mRoi").style.color = totS && totI < totS ? "var(--bad)" : "var(--good)";
     $("#mRoiSub").textContent = totS ? "Every 1 EGP brought back " + (totI / totS).toFixed(1).replace(/\.0$/, "") : "Add your ad spend to see it";
-    var keys = ["facebook", "instagram", "google", "tiktok", "other"];
+    var keys = ["facebook", "instagram", "google", "tiktok", "free"];
     var rows = keys.map(function (k) {
       var s = sp.filter(function (x) { return x.platform === k; }).reduce(function (a, x) { return a + +x.amount; }, 0);
-      var l = ld.filter(function (x) { return (x.source === k) || (k === "other" && ["whatsapp", "direct", "other"].indexOf(x.source) > -1); });
+      var l = ld.filter(function (x) { return x.source === k || (k === "free" && (x.source === "whatsapp" || x.source === "direct")); });
       var w = l.filter(function (x) { return x.status === "won"; }), inc = w.reduce(function (a, x) { return a + (+x.deal_value || 0); }, 0);
       return { k: k, s: s, l: l.length, w: w.length, inc: inc };
     }).filter(function (r) { return r.s || r.l; });
     $("#platTable").innerHTML = rows.length ? rows.map(function (r) {
       var col = !r.s ? "var(--mut)" : r.inc >= r.s ? "var(--good)" : "var(--bad)";
-      return "<tr><td><b>" + (r.k === "other" ? "Other / direct" : PLAT[r.k]) + "</b></td><td>" + money(r.s) + "</td><td>" + r.l + "</td><td>" + r.w + "</td><td>" + money(r.inc) + '</td><td style="font-weight:900;color:' + col + '">' + roiTxt(r.inc, r.s) + "</td></tr>";
+      return "<tr><td><b>" + (r.k === "free" ? "Website / WhatsApp" : PLAT[r.k]) + "</b></td><td>" + money(r.s) + "</td><td>" + r.l + "</td><td>" + r.w + "</td><td>" + money(r.inc) + '</td><td style="font-weight:900;color:' + col + '">' + roiTxt(r.inc, r.s) + "</td></tr>";
     }).join("") : '<tr><td colspan="6" class="muted" style="text-align:center;padding:26px">No data for this month</td></tr>';
     $("#spendList").innerHTML = sp.length ? sp.map(function (s) {
       return "<tr><td><b>" + PLAT[s.platform] + "</b></td><td>" + money(s.amount) + '</td><td class="muted">' + s.spent_on + '</td><td style="text-align:end"><button class="x" data-del="' + s.id + '" title="Delete">×</button></td></tr>';
