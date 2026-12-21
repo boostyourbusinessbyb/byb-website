@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -8,11 +8,11 @@
 <title>BYB CRM</title>
 <link rel="icon" href="../assets/img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#000;--s:#0E0F13;--s2:#17191F;--line:#23262E;--ink:#F5F5F7;--mut:#8E8E93;--blue:#2D8CFF;--blue2:#7CC4FF;--good:#30D158;--warn:#FFB340;--bad:#FF453A;--r:20px}
 *{margin:0;box-sizing:border-box}
-html,body{background:var(--bg);color:var(--ink);font-family:Cairo,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+html,body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 .hide{display:none!important}
@@ -29,7 +29,7 @@ button{cursor:pointer;border:0;background:none}
 .err{color:var(--bad);font-size:14px;text-align:center;min-height:20px}
 /* layout */
 #app{display:flex;min-height:100svh}
-aside{width:230px;border-left:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100svh}
+aside{width:230px;border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100svh}
 .brand{display:flex;align-items:center;gap:10px;padding:0 10px 22px;font-weight:900;font-size:18px}
 .brand img{width:28px;filter:drop-shadow(0 0 10px rgba(45,140,255,.6))}
 .nav{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:12px;color:var(--mut);font-weight:700;font-size:15px;width:100%;text-align:start}
@@ -54,7 +54,7 @@ h2{font-size:28px;font-weight:900}
 .lrow{display:grid;grid-template-columns:1.2fr 1fr 1.6fr .9fr .9fr 110px 44px;align-items:center;gap:12px;padding:13px 18px;cursor:pointer}
 .lhead{font-size:12px;color:var(--mut);font-weight:700;cursor:default;border-bottom:1px solid var(--line)}
 .lrow b{font-size:15px}
-.phone{direction:ltr;text-align:end}
+.phone{direction:ltr;text-align:start}
 .need{color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pill{display:inline-block;padding:4px 12px;border-radius:99px;font-size:12px;font-weight:800;border:0}
 .p-new{background:rgba(45,140,255,.15);color:var(--blue2)}
@@ -108,9 +108,9 @@ tr:last-child td{border-bottom:0}
   <form id="loginForm" autocomplete="on">
     <img src="../assets/img/head.webp" alt="">
     <h1>BYB CRM</h1>
-    <input class="in" type="email" name="email" placeholder="الإيميل" autocomplete="username" required>
-    <input class="in" type="password" name="password" placeholder="الباسورد" autocomplete="current-password" required>
-    <button class="btn" type="submit">دخول</button>
+    <input class="in" type="email" name="email" placeholder="Email" autocomplete="username" required>
+    <input class="in" type="password" name="password" placeholder="Password" autocomplete="current-password" required>
+    <button class="btn" type="submit">Log in</button>
     <p class="err" id="loginErr"></p>
   </form>
 </section>
@@ -118,57 +118,57 @@ tr:last-child td{border-bottom:0}
 <div id="app" class="hide">
   <aside>
     <div class="brand"><img src="../assets/img/head.webp" alt="">BYB CRM</div>
-    <button class="nav on" data-tab="leads"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="6.5" r="3.4"/><path d="M3 17.5c.8-3.4 3.6-5.3 7-5.3s6.2 1.9 7 5.3"/></svg><span>العملاء الجداد</span><span class="badge hide" id="newBadge">0</span></button>
-    <button class="nav" data-tab="mkt"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17v-7M8.5 17V4M14 17v-6M19 17H1"/></svg><span>التسويق</span></button>
-    <button class="out" id="logout">خروج</button>
+    <button class="nav on" data-tab="leads"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="6.5" r="3.4"/><path d="M3 17.5c.8-3.4 3.6-5.3 7-5.3s6.2 1.9 7 5.3"/></svg><span>Leads</span><span class="badge hide" id="newBadge">0</span></button>
+    <button class="nav" data-tab="mkt"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17v-7M8.5 17V4M14 17v-6M19 17H1"/></svg><span>Marketing</span></button>
+    <button class="out" id="logout">Log out</button>
   </aside>
 
   <main>
     <!-- LEADS -->
     <section id="leads">
       <div class="top">
-        <div><h2>العملاء الجداد</h2><p class="muted" style="font-size:14px">كل اللي بيملى الفورم في الموقع بيظهر هنا على طول</p></div>
+        <div><h2>Leads</h2><p class="muted" style="font-size:14px">Everyone who fills the form on the website shows up here</p></div>
         <div class="chips" id="filters">
-          <button class="chip on" data-f="all">الكل</button><button class="chip" data-f="new">جديد</button><button class="chip" data-f="talked">اتكلمنا</button><button class="chip" data-f="won">اتقفل</button><button class="chip" data-f="lost">مش مهتم</button>
+          <button class="chip on" data-f="all">All</button><button class="chip" data-f="new">New</button><button class="chip" data-f="talked">Contacted</button><button class="chip" data-f="won">Won</button><button class="chip" data-f="lost">Lost</button>
         </div>
       </div>
       <div class="stats" style="margin-top:18px">
-        <div class="st"><b id="sToday">0</b><span>جداد النهارده</span></div>
-        <div class="st"><b id="sMonth">0</b><span>الشهر ده</span></div>
-        <div class="st"><b id="sWon" style="color:var(--good)">0</b><span>اتقفلوا الشهر ده</span></div>
+        <div class="st"><b id="sToday">0</b><span>New today</span></div>
+        <div class="st"><b id="sMonth">0</b><span>This month</span></div>
+        <div class="st"><b id="sWon" style="color:var(--good)">0</b><span>Won this month</span></div>
       </div>
       <div class="box" style="margin-top:18px">
-        <div class="lrow lhead"><span>الاسم</span><span>الموبايل</span><span>محتاج إيه</span><span>جه منين</span><span>الوقت</span><span>الحالة</span><span></span></div>
-        <div id="leadList"><p class="empty">بيحمّل…</p></div>
+        <div class="lrow lhead"><span>Name</span><span>Phone</span><span>Needs</span><span>Source</span><span>When</span><span>Status</span><span></span></div>
+        <div id="leadList"><p class="empty">Loading…</p></div>
       </div>
     </section>
 
     <!-- MARKETING -->
     <section id="mkt" class="hide">
       <div class="top">
-        <div><h2>التسويق</h2><p class="muted" style="font-size:14px">صرفت كام، ورجعلك كام</p></div>
+        <div><h2>Marketing</h2><p class="muted" style="font-size:14px">What you spent, and what came back</p></div>
         <input class="in" type="month" id="month" style="width:180px">
       </div>
       <div class="stats" style="margin-top:18px">
-        <div class="st big"><span>صرفت</span><b id="mSpent">0 ج</b><span>على الإعلانات</span></div>
-        <div class="st big"><span>دخلك</span><b id="mIncome">0 ج</b><span id="mIncomeSub">من 0 عملاء اتقفلوا</span></div>
-        <div class="st big roi"><span>العائد (ROI)</span><b id="mRoi" style="color:var(--good)">—</b><span id="mRoiSub">ضيف مصاريفك عشان نحسبه</span></div>
+        <div class="st big"><span>Spent</span><b id="mSpent">0 EGP</b><span>on ads</span></div>
+        <div class="st big"><span>Income</span><b id="mIncome">0 EGP</b><span id="mIncomeSub">from 0 won deals</span></div>
+        <div class="st big roi"><span>ROI</span><b id="mRoi" style="color:var(--good)">—</b><span id="mRoiSub">Add your ad spend to see it</span></div>
       </div>
       <div class="box" style="margin-top:18px">
         <form class="add" id="spendForm">
-          <b style="font-size:15px">صرفت فلوس؟</b>
-          <select class="in" name="platform" required><option value="facebook">فيسبوك</option><option value="instagram">إنستجرام</option><option value="google">جوجل</option><option value="tiktok">تيك توك</option><option value="other">تاني</option></select>
-          <input class="in" name="amount" type="number" min="1" step="1" inputmode="numeric" placeholder="المبلغ بالجنيه" required>
+          <b style="font-size:15px">Add ad spend</b>
+          <select class="in" name="platform" required><option value="facebook">Facebook</option><option value="instagram">Instagram</option><option value="google">Google</option><option value="tiktok">TikTok</option><option value="other">Other</option></select>
+          <input class="in" name="amount" type="number" min="1" step="1" inputmode="numeric" placeholder="Amount (EGP)" required>
           <input class="in" name="spent_on" type="date" required>
-          <button class="btn" type="submit">+ ضيف</button>
+          <button class="btn" type="submit">+ Add</button>
         </form>
       </div>
       <div class="box" style="margin-top:14px">
-        <table><thead><tr><th>المنصة</th><th>صرفت</th><th>عملاء جداد</th><th>اتقفلوا</th><th>دخلك</th><th>العائد</th></tr></thead><tbody id="platTable"></tbody></table>
+        <table><thead><tr><th>Platform</th><th>Spent</th><th>Leads</th><th>Won</th><th>Income</th><th>ROI</th></tr></thead><tbody id="platTable"></tbody></table>
       </div>
-      <h3 style="font-size:16px;margin-top:22px">المصاريف اللي دخلتها</h3>
+      <h3 style="font-size:16px;margin-top:22px">Spend entries</h3>
       <div class="box" style="margin-top:10px"><table><tbody id="spendList"></tbody></table></div>
-      <p class="muted" style="font-size:13px;margin-top:12px">الدخل بيتحسب من العملاء اللي حالتهم "اتقفل" وكتبت قيمة الصفقة بتاعتهم.</p>
+      <p class="muted" style="font-size:13px;margin-top:12px">Income = deal values of leads marked "Won".</p>
     </section>
   </main>
 </div>
@@ -183,20 +183,20 @@ tr:last-child td{border-bottom:0}
   var C = window.BYB_CONFIG || {};
   var sb = supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY);
   var $ = function (s) { return document.querySelector(s); };
-  var SRC = { facebook: "فيسبوك", instagram: "إنستجرام", google: "جوجل", tiktok: "تيك توك", whatsapp: "واتساب", direct: "الموقع مباشرة", other: "تاني" };
-  var PLAT = { facebook: "فيسبوك", instagram: "إنستجرام", google: "جوجل", tiktok: "تيك توك", other: "تاني" };
-  var ST = { new: "جديد", talked: "اتكلمنا", won: "اتقفل", lost: "مش مهتم" };
+  var SRC = { facebook: "Facebook", instagram: "Instagram", google: "Google", tiktok: "TikTok", whatsapp: "WhatsApp", direct: "Direct", other: "Other" };
+  var PLAT = { facebook: "Facebook", instagram: "Instagram", google: "Google", tiktok: "TikTok", other: "Other" };
+  var ST = { new: "New", talked: "Contacted", won: "Won", lost: "Lost" };
   var leads = [], spend = [], filter = "all", open = null;
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-  function money(n) { return Math.round(n || 0).toLocaleString("en-US") + " ج"; }
+  function money(n) { return Math.round(n || 0).toLocaleString("en-US") + " EGP"; }
   function toast(t) { var e = $("#toast"); e.textContent = t; e.classList.remove("hide"); clearTimeout(toast.t); toast.t = setTimeout(function () { e.classList.add("hide"); }, 2200); }
   function ago(d) {
     var m = Math.floor((Date.now() - new Date(d)) / 60000);
-    if (m < 1) return "دلوقتي"; if (m < 60) return "من " + m + " دقيقة";
-    var h = Math.floor(m / 60); if (h < 24) return h === 1 ? "من ساعة" : "من " + h + " ساعات";
-    var dd = Math.floor(h / 24); if (dd === 1) return "امبارح"; if (dd === 2) return "من يومين"; if (dd < 30) return "من " + dd + " أيام";
-    return new Date(d).toLocaleDateString("ar-EG");
+    if (m < 1) return "just now"; if (m < 60) return m + " min ago";
+    var h = Math.floor(m / 60); if (h < 24) return h === 1 ? "1 hour ago" : h + " hours ago";
+    var dd = Math.floor(h / 24); if (dd === 1) return "yesterday"; if (dd < 30) return dd + " days ago";
+    return new Date(d).toLocaleDateString("en-GB");
   }
   function waLink(p) { var d = String(p).replace(/\D/g, ""); if (d.indexOf("00") === 0) d = d.slice(2); else if (d.indexOf("0") === 0) d = "2" + d; return "https://wa.me/" + d; }
   function monthKey(d) { var x = new Date(d); return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0"); }
@@ -207,7 +207,7 @@ tr:last-child td{border-bottom:0}
     var s = (await sb.auth.getSession()).data.session;
     if (!s) return showLogin();
     var ok = await sb.rpc("is_crm_admin");
-    if (ok.error || !ok.data) { await sb.auth.signOut(); return showLogin("الحساب ده مش مسموح له يدخل الـ CRM"); }
+    if (ok.error || !ok.data) { await sb.auth.signOut(); return showLogin("This account is not allowed to open the CRM"); }
     $("#login").classList.add("hide"); $("#app").classList.remove("hide");
     loadLeads(); loadSpend();
     clearInterval(start.t); start.t = setInterval(loadLeads, 30000);
@@ -217,7 +217,7 @@ tr:last-child td{border-bottom:0}
     e.preventDefault(); var f = e.target, b = f.querySelector("button"); b.disabled = true; $("#loginErr").textContent = "";
     var r = await sb.auth.signInWithPassword({ email: f.email.value.trim(), password: f.password.value });
     b.disabled = false;
-    if (r.error) { $("#loginErr").textContent = "الإيميل أو الباسورد غلط"; return; }
+    if (r.error) { $("#loginErr").textContent = "Wrong email or password"; return; }
     f.password.value = ""; start();
   });
   $("#logout").addEventListener("click", async function () { await sb.auth.signOut(); showLogin(); });
@@ -235,7 +235,7 @@ tr:last-child td{border-bottom:0}
   /* ---------- leads ---------- */
   async function loadLeads() {
     var r = await sb.from("contact_submissions").select("id,created_at,name,phone,need,source,status,deal_value,notes").order("created_at", { ascending: false }).limit(1000);
-    if (r.error) { $("#leadList").innerHTML = '<p class="empty">في مشكلة في التحميل، جرّب تاني.</p>'; return; }
+    if (r.error) { $("#leadList").innerHTML = '<p class="empty">Couldn\'t load. Try again.</p>'; return; }
     leads = r.data || []; renderLeads(); if (!$("#mkt").classList.contains("hide")) renderMkt();
   }
   function renderLeads() {
@@ -246,32 +246,32 @@ tr:last-child td{border-bottom:0}
     var nNew = leads.filter(function (l) { return l.status === "new"; }).length;
     $("#newBadge").textContent = nNew; $("#newBadge").classList.toggle("hide", !nNew);
     var list = leads.filter(function (l) { return filter === "all" || l.status === filter; });
-    if (!list.length) { $("#leadList").innerHTML = '<p class="empty">' + (leads.length ? "مفيش حد في القسم ده" : "لسه محدش ملى الفورم. أول ما حد يملاه هيظهر هنا.") + '</p>'; return; }
+    if (!list.length) { $("#leadList").innerHTML = '<p class="empty">' + (leads.length ? "No leads here" : "No leads yet. When someone fills the website form, they show up here.") + '</p>'; return; }
     $("#leadList").innerHTML = list.map(function (l) {
       var stSel = '<select class="pill p-' + l.status + '" data-act="status" data-id="' + l.id + '">' + Object.keys(ST).map(function (k) { return '<option value="' + k + '"' + (k === l.status ? " selected" : "") + ">" + ST[k] + "</option>"; }).join("") + "</select>";
       var srcSel = '<select class="in" data-act="source" data-id="' + l.id + '">' + Object.keys(SRC).map(function (k) { return '<option value="' + k + '"' + (k === l.source ? " selected" : "") + ">" + SRC[k] + "</option>"; }).join("") + "</select>";
       return '<div class="lead' + (open === l.id ? " open" : "") + '" data-id="' + l.id + '">' +
         '<div class="lrow" data-act="toggle" data-id="' + l.id + '">' +
-          '<b class="c-name">' + esc(l.name) + '</b>' +
+          '<b class="c-name" dir="auto">' + esc(l.name) + '</b>' +
           '<span class="c-phone phone">' + esc(l.phone) + '</span>' +
-          '<span class="c-need need">' + esc(l.need || "—") + '</span>' +
+          '<span class="c-need need" dir="auto">' + esc(l.need || "—") + '</span>' +
           '<span class="c-src muted">' + (SRC[l.source] || "—") + '</span>' +
           '<span class="c-time muted">' + ago(l.created_at) + '</span>' +
           '<span class="c-st">' + stSel + '</span>' +
-          '<a class="c-wa wa" href="' + waLink(l.phone) + '" target="_blank" rel="noopener" title="واتساب">' + WA + '</a>' +
+          '<a class="c-wa wa" href="' + waLink(l.phone) + '" target="_blank" rel="noopener" title="WhatsApp">' + WA + '</a>' +
         '</div>' +
         '<div class="more">' +
-          '<p class="full">' + esc(l.need || "مكتبش تفاصيل") + '<br><span class="muted" style="font-size:13px">' + esc(l.phone) + ' · ' + new Date(l.created_at).toLocaleString("ar-EG") + '</span></p>' +
-          '<label class="note">ملاحظاتك<input class="in" data-f="notes" value="' + esc(l.notes) + '" maxlength="2000" placeholder="مثلاً: هيكلّمني الخميس"></label>' +
-          '<label>قيمة الصفقة (ج)<input class="in" data-f="deal" type="number" min="0" step="1" inputmode="numeric" value="' + (l.deal_value == null ? "" : Math.round(l.deal_value)) + '" placeholder="لو اتقفل"></label>' +
-          '<label>جه منين' + srcSel + '</label>' +
-          '<div style="display:flex;gap:6px"><button class="btn" data-act="save" data-id="' + l.id + '">حفظ</button><button class="del" data-act="del" data-id="' + l.id + '">مسح</button></div>' +
+          '<p class="full">' + esc(l.need || "No details") + '<br><span class="muted" style="font-size:13px">' + esc(l.phone) + ' · ' + new Date(l.created_at).toLocaleString("en-GB") + '</span></p>' +
+          '<label class="note">Notes<input class="in" data-f="notes" value="' + esc(l.notes) + '" maxlength="2000" placeholder="e.g. call back Thursday"></label>' +
+          '<label>Deal value (EGP)<input class="in" data-f="deal" type="number" min="0" step="1" inputmode="numeric" value="' + (l.deal_value == null ? "" : Math.round(l.deal_value)) + '" placeholder="if won"></label>' +
+          '<label>Source' + srcSel + '</label>' +
+          '<div style="display:flex;gap:6px"><button class="btn" data-act="save" data-id="' + l.id + '">Save</button><button class="del" data-act="del" data-id="' + l.id + '">Delete</button></div>' +
         '</div></div>';
     }).join("");
   }
   async function update(id, patch) {
     var r = await sb.from("contact_submissions").update(patch).eq("id", id);
-    if (r.error) { toast("ما اتحفظش، جرّب تاني"); return false; }
+    if (r.error) { toast("Not saved, try again"); return false; }
     var l = leads.find(function (x) { return x.id === id; }); if (l) Object.assign(l, patch);
     return true;
   }
@@ -282,12 +282,12 @@ tr:last-child td{border-bottom:0}
     if (act === "save") {
       var box = t.closest(".lead"), deal = box.querySelector('[data-f="deal"]').value, patch = { notes: box.querySelector('[data-f="notes"]').value.trim() || null, deal_value: deal === "" ? null : Math.max(0, +deal) };
       if (patch.deal_value && leads.find(function (x) { return x.id === id; }).status !== "won") patch.status = "won";
-      if (await update(id, patch)) { toast("اتحفظ"); renderLeads(); }
+      if (await update(id, patch)) { toast("Saved"); renderLeads(); }
     }
-    if (act === "del" && confirm("تمسح العميل ده خالص؟")) {
+    if (act === "del" && confirm("Delete this lead?")) {
       var r = await sb.from("contact_submissions").delete().eq("id", id);
-      if (r.error) return toast("ما اتمسحش");
-      leads = leads.filter(function (x) { return x.id !== id; }); open = null; renderLeads(); toast("اتمسح");
+      if (r.error) return toast("Not deleted");
+      leads = leads.filter(function (x) { return x.id !== id; }); open = null; renderLeads(); toast("Deleted");
     }
   });
   $("#leadList").addEventListener("change", async function (e) {
@@ -295,12 +295,12 @@ tr:last-child td{border-bottom:0}
     if (t.dataset.act === "status") {
       var patch = { status: t.value };
       if (t.value === "won") {
-        var v = prompt("الصفقة دي بكام جنيه؟ (عشان نحسب العائد)", "");
+        var v = prompt("Deal value in EGP? (used for ROI)", "");
         if (v !== null && v.trim() !== "" && !isNaN(+v)) patch.deal_value = Math.max(0, +v);
       }
-      if (await update(id, patch)) { toast("اتحدّث"); renderLeads(); }
+      if (await update(id, patch)) { toast("Updated"); renderLeads(); }
     }
-    if (t.dataset.act === "source") { if (await update(id, { source: t.value })) toast("اتحدّث"); }
+    if (t.dataset.act === "source") { if (await update(id, { source: t.value })) toast("Updated"); }
   });
   $("#filters").addEventListener("click", function (e) {
     var c = e.target.closest(".chip"); if (!c) return; filter = c.dataset.f;
@@ -319,13 +319,13 @@ tr:last-child td{border-bottom:0}
     e.preventDefault(); var f = e.target, b = f.querySelector("button"); b.disabled = true;
     var r = await sb.from("marketing_spend").insert({ platform: f.platform.value, amount: +f.amount.value, spent_on: f.spent_on.value }).select("id,spent_on,platform,amount").single();
     b.disabled = false;
-    if (r.error) return toast("ما اتضافش، اتأكد من المبلغ");
-    spend.unshift(r.data); f.amount.value = ""; $("#month").value = monthKey(r.data.spent_on); renderMkt(); toast("اتضاف");
+    if (r.error) return toast("Not added, check the amount");
+    spend.unshift(r.data); f.amount.value = ""; $("#month").value = monthKey(r.data.spent_on); renderMkt(); toast("Added");
   });
   $("#spendList").addEventListener("click", async function (e) {
-    var t = e.target.closest("[data-del]"); if (!t || !confirm("تمسح المصروف ده؟")) return;
+    var t = e.target.closest("[data-del]"); if (!t || !confirm("Delete this entry?")) return;
     var id = +t.dataset.del, r = await sb.from("marketing_spend").delete().eq("id", id);
-    if (r.error) return toast("ما اتمسحش");
+    if (r.error) return toast("Not deleted");
     spend = spend.filter(function (x) { return x.id !== id; }); renderMkt();
   });
   function roiTxt(inc, sp) { return sp > 0 ? (inc / sp).toFixed(1).replace(/\.0$/, "") + "x" : "—"; }
@@ -336,10 +336,10 @@ tr:last-child td{border-bottom:0}
     var won = ld.filter(function (l) { return l.status === "won"; });
     var totS = sp.reduce(function (a, s) { return a + +s.amount; }, 0), totI = won.reduce(function (a, l) { return a + (+l.deal_value || 0); }, 0);
     $("#mSpent").textContent = money(totS); $("#mIncome").textContent = money(totI);
-    $("#mIncomeSub").textContent = "من " + won.length + " عملاء اتقفلوا";
+    $("#mIncomeSub").textContent = "from " + won.length + " won deal" + (won.length === 1 ? "" : "s");
     $("#mRoi").textContent = roiTxt(totI, totS);
     $("#mRoi").style.color = totS && totI < totS ? "var(--bad)" : "var(--good)";
-    $("#mRoiSub").textContent = totS ? "كل 1 جنيه رجّع " + (totI / totS).toFixed(1).replace(/\.0$/, "") : "ضيف مصاريفك عشان نحسبه";
+    $("#mRoiSub").textContent = totS ? "Every 1 EGP brought back " + (totI / totS).toFixed(1).replace(/\.0$/, "") : "Add your ad spend to see it";
     var keys = ["facebook", "instagram", "google", "tiktok", "other"];
     var rows = keys.map(function (k) {
       var s = sp.filter(function (x) { return x.platform === k; }).reduce(function (a, x) { return a + +x.amount; }, 0);
@@ -349,11 +349,11 @@ tr:last-child td{border-bottom:0}
     }).filter(function (r) { return r.s || r.l; });
     $("#platTable").innerHTML = rows.length ? rows.map(function (r) {
       var col = !r.s ? "var(--mut)" : r.inc >= r.s ? "var(--good)" : "var(--bad)";
-      return "<tr><td><b>" + (r.k === "other" ? "تاني / مباشر" : PLAT[r.k]) + "</b></td><td>" + money(r.s) + "</td><td>" + r.l + "</td><td>" + r.w + "</td><td>" + money(r.inc) + '</td><td style="font-weight:900;color:' + col + '">' + roiTxt(r.inc, r.s) + "</td></tr>";
-    }).join("") : '<tr><td colspan="6" class="muted" style="text-align:center;padding:26px">مفيش بيانات للشهر ده</td></tr>';
+      return "<tr><td><b>" + (r.k === "other" ? "Other / direct" : PLAT[r.k]) + "</b></td><td>" + money(r.s) + "</td><td>" + r.l + "</td><td>" + r.w + "</td><td>" + money(r.inc) + '</td><td style="font-weight:900;color:' + col + '">' + roiTxt(r.inc, r.s) + "</td></tr>";
+    }).join("") : '<tr><td colspan="6" class="muted" style="text-align:center;padding:26px">No data for this month</td></tr>';
     $("#spendList").innerHTML = sp.length ? sp.map(function (s) {
-      return "<tr><td><b>" + PLAT[s.platform] + "</b></td><td>" + money(s.amount) + '</td><td class="muted">' + s.spent_on + '</td><td style="text-align:end"><button class="x" data-del="' + s.id + '" title="مسح">×</button></td></tr>';
-    }).join("") : '<tr><td class="muted" style="text-align:center;padding:22px">لسه مدخلتش مصاريف الشهر ده</td></tr>';
+      return "<tr><td><b>" + PLAT[s.platform] + "</b></td><td>" + money(s.amount) + '</td><td class="muted">' + s.spent_on + '</td><td style="text-align:end"><button class="x" data-del="' + s.id + '" title="Delete">×</button></td></tr>';
+    }).join("") : '<tr><td class="muted" style="text-align:center;padding:22px">No spend entries this month</td></tr>';
   }
 
   sb.auth.onAuthStateChange(function (ev) { if (ev === "SIGNED_OUT") showLogin(); });
