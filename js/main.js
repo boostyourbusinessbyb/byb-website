@@ -182,7 +182,7 @@
         "apikey": C.SUPABASE_ANON_KEY,
         "Prefer": "return=minimal"
       },
-      body: JSON.stringify({ name: name, phone: phone, need: need || null, language: lang() })
+      body: JSON.stringify({ name: name, phone: phone, need: need || null, language: lang(), source: leadSource() })
     }).then(function (r) { done(r.ok); }).catch(function () { done(false); });
   });
 
@@ -324,6 +324,22 @@
     else root.classList.add("in");
     requestAnimationFrame(frame);
   })();
+
+  /* ---------- Where did the visitor come from? (saved for the CRM) ---------- */
+  function detectSource() {
+    var q = new URLSearchParams(location.search), u = (q.get("utm_source") || q.get("src") || "").toLowerCase(), r = "";
+    try { r = document.referrer ? new URL(document.referrer).hostname.toLowerCase() : ""; } catch (e) {}
+    var t = u || r;
+    if (q.get("fbclid") || /facebook|^fb|\.fb\./.test(t)) return "facebook";
+    if (/instagram|^ig/.test(t)) return "instagram";
+    if (q.get("gclid") || /google/.test(t)) return "google";
+    if (q.get("ttclid") || /tiktok/.test(t)) return "tiktok";
+    if (/whatsapp|wa\.me/.test(t)) return "whatsapp";
+    if (!t || t.indexOf(location.hostname) > -1) return "direct";
+    return "other";
+  }
+  try { if (!sessionStorage.getItem("byb-src") || location.search) sessionStorage.setItem("byb-src", detectSource()); } catch (e) {}
+  function leadSource() { try { return sessionStorage.getItem("byb-src") || detectSource(); } catch (e) { return detectSource(); } }
 
   /* ---------- Logo = back to top; in-page links scroll smoothly and keep the address clean ---------- */
   document.querySelectorAll('a[href^="#"]').forEach(function (a) {

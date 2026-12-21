@@ -26,3 +26,8 @@ create policy "website visitors can send a message"
   with check (char_length(name) between 2 and 100 and char_length(phone) between 5 and 30);
 
 -- No select/update/delete policies on purpose.
+
+
+-- ===== CRM (added Dec 2026): run by Claude through the Supabase connection =====
+-- crm_admins(email): who can open /crm. Leads = contact_submissions (+ source, status, deal_value, notes).
+-- marketing_spend: money spent per platform. Only CRM admins can read or change these.
