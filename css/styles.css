@@ -435,3 +435,63 @@ html:not([data-bg="glow"]) .bgfx u,html:not([data-bg="glow"]) .bgfx s{display:no
 [data-hero="1d"] .trust img{height:26px;width:auto;opacity:.7;filter:grayscale(1) brightness(1.6);transition:.3s}
 [data-hero="1d"] .trust img:hover{opacity:1;filter:none}
 [data-hero="1d"] .trust b{font-family:Georgia,serif;color:#cfcfcf;opacity:.7;font-size:16px}
+
+/* 1c: smaller head */
+[data-hero="1c"] .hero-head{width:min(46vw,190px)}
+@media (min-width:900px){[data-hero="1c"] .hero-head{width:min(24vw,320px)}}
+
+/* ================= Site redesign v2 (matches hero 1C): <html data-design="2"> ================= */
+[data-design="2"] .sec .eb{display:inline-flex;padding:6px 14px;border:1px solid var(--line);border-radius:99px;background:rgba(45,140,255,.08);color:var(--ink);font-size:12px}
+[data-design="2"] .card{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));border:1px solid rgba(124,196,255,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+[data-design="2"] .card:hover{border-color:rgba(124,196,255,.35);transform:translateY(-4px)}
+
+/* Services: tall glass cards, glowing icon circle, big number */
+[data-design="2"] #services .grid3{gap:16px;counter-reset:svc}
+[data-design="2"] #services .card{padding:30px 26px 34px;min-height:260px;counter-increment:svc}
+[data-design="2"] #services .ic{width:66px;height:66px;border-radius:50%;background:radial-gradient(circle at 50% 40%,rgba(45,140,255,.3),rgba(45,140,255,.05) 70%);border:1px solid rgba(124,196,255,.35);box-shadow:0 0 30px rgba(45,140,255,.3),inset 0 0 20px rgba(45,140,255,.2)}
+[data-design="2"] #services .ic svg{width:26px;height:26px}
+[data-design="2"] #services h3{font-size:24px;margin-top:26px}
+[data-design="2"] #services p{font-size:15px;line-height:1.75;margin-top:8px}
+
+/* How we work: glowing timeline */
+[data-design="2"] .steps{border:0;position:relative;display:grid;gap:16px;padding-inline-start:28px}
+[data-design="2"] .steps::before{content:"";position:absolute;top:10px;bottom:10px;inset-inline-start:8px;width:2px;background:linear-gradient(to bottom,#2D8CFF,rgba(45,140,255,.1))}
+[data-design="2"] .steps li{position:relative;flex-direction:column;gap:6px;padding:24px;border:1px solid rgba(124,196,255,.14);border-radius:var(--r);background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));backdrop-filter:blur(10px)}
+[data-design="2"] .steps li::before{content:"";position:absolute;top:28px;inset-inline-start:-26px;width:14px;height:14px;border-radius:50%;background:#7CC4FF;box-shadow:0 0 0 4px rgba(45,140,255,.25),0 0 18px #2D8CFF}
+[data-design="2"] .steps .n{font-size:44px;line-height:1;color:transparent;-webkit-text-stroke:1px #7CC4FF;padding:0}
+[data-design="2"] .steps h3{font-size:22px}
+@media (min-width:900px){
+  [data-design="2"] .steps{grid-template-columns:repeat(3,1fr);gap:22px;padding:34px 0 0}
+  [data-design="2"] .steps::before{top:7px;bottom:auto;left:0;right:0;inset-inline-start:0;width:auto;height:2px;background:linear-gradient(90deg,rgba(45,140,255,.1),#2D8CFF,rgba(45,140,255,.1))}
+  [data-design="2"] .steps li::before{top:-34px;inset-inline-start:24px}
+}
+
+/* Work: logo tiles glow */
+[data-design="2"] .cl-logo{border-color:rgba(124,196,255,.16);box-shadow:inset 0 0 40px rgba(45,140,255,.08)}
+[data-design="2"] .client:hover .cl-logo{box-shadow:inset 0 0 60px rgba(45,140,255,.22)}
+
+/* FAQ: heading on one side, questions as glass cards */
+[data-design="2"] #faq .wrap.narrow{max-width:1100px}
+[data-design="2"] .faq{border:0;display:grid;gap:10px;margin-top:18px}
+[data-design="2"] .q{border:1px solid rgba(124,196,255,.14);border-radius:16px;padding:0 20px;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.012));backdrop-filter:blur(10px);transition:border-color .3s}
+[data-design="2"] .q.open{border-color:rgba(45,140,255,.45);box-shadow:0 0 30px rgba(45,140,255,.12)}
+[data-design="2"] .q .pm{width:28px;height:28px;border-radius:50%;border:1px solid var(--line)}
+[data-design="2"] .q.open .pm{border-color:#2D8CFF;background:rgba(45,140,255,.15)}
+@media (min-width:900px){
+  [data-design="2"] #faq .wrap.narrow{display:grid;grid-template-columns:.8fr 1.2fr;column-gap:60px;align-items:start}
+  [data-design="2"] #faq .eb,[data-design="2"] #faq .h2,[data-design="2"] #faq .tabs{grid-column:1}
+  [data-design="2"] #faq .eb{justify-self:start}
+  [data-design="2"] #faq .faq{grid-column:2;grid-row:1/span 4;margin-top:0}
+}
+
+/* Contact: words + quick buttons on one side, glass form on the other */
+[data-design="2"] .contact{background:radial-gradient(50% 50% at 50% 60%,rgba(45,140,255,.16),transparent 70%)}
+[data-design="2"] .contact .form{padding:22px;border:1px solid rgba(124,196,255,.2);border-radius:22px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));backdrop-filter:blur(12px);box-shadow:0 30px 80px rgba(0,0,0,.4),0 0 60px rgba(45,140,255,.12)}
+[data-design="2"] .ctlinks{display:flex;justify-content:center;gap:12px;margin-top:22px}
+[data-design="2"] .ctlinks .lnk{padding:12px 22px;border:1px solid rgba(124,196,255,.25);border-radius:99px;background:rgba(45,140,255,.08);font-weight:800}
+@media (min-width:900px){
+  [data-design="2"] .contact .wrap.narrow{max-width:1100px;display:grid;grid-template-columns:1fr 1fr;column-gap:60px;align-items:center;text-align:start}
+  [data-design="2"] .contact .h2,[data-design="2"] .contact .sub,[data-design="2"] .ctlinks{grid-column:1}
+  [data-design="2"] .contact .form{grid-column:2;grid-row:1/span 3;margin-top:0}
+  [data-design="2"] .ctlinks{justify-content:flex-start}
+}

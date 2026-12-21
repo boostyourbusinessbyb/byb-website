@@ -339,7 +339,7 @@
   if (location.hash) history.replaceState(null, "", location.pathname + location.search);
 
   /* ---------- Hero design picker (?hero=1..4) ---------- */
-  (function () { var h = new URLSearchParams(location.search).get("hero"); if (h) root.setAttribute("data-hero", h); })();
+  (function () { var q = new URLSearchParams(location.search), h = q.get("hero"), d = q.get("design"); if (h) root.setAttribute("data-hero", h); if (d) root.setAttribute("data-design", d); })();
 
   /* ---------- Border glow: edge lights up toward the pointer ---------- */
   document.querySelectorAll(".card, .tabs, .form label").forEach(function (el) {
