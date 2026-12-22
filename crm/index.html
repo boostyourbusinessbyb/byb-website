@@ -7,6 +7,12 @@
 <meta name="theme-color" content="#000000">
 <title>BYB CRM</title>
 <link rel="icon" href="../assets/img/favicon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="BYB CRM">
 <link rel="preconnect" href="https://ujtozzhdhqtrsvvzibat.supabase.co" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -110,9 +116,16 @@ tr:last-child td{border-bottom:0}
 .cell{width:100%;background:transparent;border:0;padding:12px;font-size:14px;color:var(--ink);outline:none;min-height:44px;resize:none;display:block;font:inherit}
 .cell:focus{background:rgba(45,140,255,.08);box-shadow:inset 0 0 0 2px var(--blue)}
 .cell.saving{box-shadow:inset 0 0 0 2px var(--warn)}
-.sheet .acts{width:250px;white-space:nowrap;padding:0 8px}
-.sheet .acts a,.sheet .acts button{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;vertical-align:middle}
+.sheet .acts{width:285px;white-space:nowrap;padding:0 8px}
+.sheet .acts a,.sheet .acts button{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;vertical-align:middle;margin:1px 0}
 .sheet .acts .mv{width:auto;height:30px;padding:0 10px;border-radius:8px;font-size:12px;font-weight:800;background:rgba(45,140,255,.15);color:var(--blue2);white-space:nowrap}
+.bell{display:inline-flex;align-items:center;gap:7px}
+.bell.on{color:var(--good);border-color:rgba(48,209,88,.4)}
+.cell.dup{box-shadow:inset 0 0 0 2px var(--bad)!important}
+.fu-over{color:var(--bad)!important}.fu-today{color:#ffa463!important}
+.tip{position:fixed;inset:0;background:rgba(0,0,0,.75);display:grid;place-items:center;z-index:30;padding:20px}
+.tip div{max-width:360px;background:var(--s);border:1px solid var(--line);border-radius:20px;padding:22px;line-height:1.7}
+.tip ol{padding-inline-start:20px;margin:10px 0 16px}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--s2);border:1px solid var(--line);padding:10px 18px;border-radius:12px;font-size:14px;z-index:9;transition:opacity .3s}
 /* phone */
 @media (max-width:820px){
@@ -166,7 +179,7 @@ tr:last-child td{border-bottom:0}
     <section id="leads">
       <div class="top">
         <div><h2>APIs</h2><p class="muted" style="font-size:14px">Leads that come in automatically from the website form</p></div>
-        <button class="btn" id="addLeadBtn">+ Add lead</button>
+        <div style="display:flex;gap:8px"><button class="btn ghost bell" id="bellBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg><span>Turn on alerts</span></button><button class="btn" id="addLeadBtn">+ Add lead</button></div>
       </div>
       <div class="stats" style="margin-top:18px">
         <div class="st"><b id="sToday">0</b><span>New today</span></div>
@@ -195,7 +208,7 @@ tr:last-child td{border-bottom:0}
         <div><h2>Leads</h2><p class="muted" style="font-size:14px">Your own list. Type in any cell, it saves by itself.</p></div>
         <button class="btn" id="addRow">+ Add row</button>
       </div>
-      <div class="chips" id="catChips" style="margin-top:18px"><button class="chip on" data-cat="all">All</button><button class="chip" data-cat="car">Car leads</button><button class="chip" data-cat="realestate">Real estate leads</button><button class="chip hotbtn" data-cat="hot"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2s5 4.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 1-3.5S9 11 11 11c0-4 1-9 1-9z"/></svg>Hot</button><button class="chip" data-cat="meeting">Meeting plans</button></div>
+      <div class="chips" id="catChips" style="margin-top:18px"><button class="chip" data-cat="today">Today's calls <span class="badge hide" id="todayBadge" style="position:static;transform:none;margin:0 0 0 4px">0</span></button><button class="chip on" data-cat="all">All</button><button class="chip" data-cat="car">Car leads</button><button class="chip" data-cat="realestate">Real estate leads</button><button class="chip hotbtn" data-cat="hot"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2s5 4.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 1-3.5S9 11 11 11c0-4 1-9 1-9z"/></svg>Hot</button><button class="chip" data-cat="meeting">Meeting plans</button><button class="chip" data-cat="client">Live clients</button></div>
       <div class="fbar" style="margin-top:12px"><input class="in search" id="sq" type="search" placeholder="Search business, name, phone or notes…"><span class="muted" id="scount" style="font-size:13px"></span></div>
       <div class="box sheetbox" style="margin-top:12px">
         <table class="sheet"><thead id="sheetHead"></thead><tbody id="sheetBody"></tbody></table>
@@ -245,6 +258,7 @@ tr:last-child td{border-bottom:0}
     <div class="wide" style="display:flex;gap:10px;justify-content:flex-end"><button type="button" class="btn ghost" id="leadCancel">Cancel</button><button class="btn" type="submit">Add lead</button></div>
   </form>
 </div>
+<div class="tip hide" id="iosTip"><div><b style="font-size:18px">Alerts on iPhone</b><ol><li>In Safari, tap the <b>Share</b> button (square with arrow).</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open <b>BYB CRM</b> from your home screen and log in.</li><li>Press <b>Turn on alerts</b> again and allow.</li></ol><button class="btn" style="width:100%" onclick="this.closest('.tip').classList.add('hide')">Got it</button></div></div>
 <div class="toast hide" id="toast"></div>
 
 <script src="../js/config.js"></script>
@@ -396,7 +410,10 @@ var CALL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
   $("#leadCancel").addEventListener("click", function () { $("#leadModal").classList.add("hide"); });
   $("#leadModal").addEventListener("click", function (e) { if (e.target === this) this.classList.add("hide"); });
   $("#leadForm").addEventListener("submit", async function (e) {
-    e.preventDefault(); var f = e.target, b = f.querySelector('[type=submit]'); b.disabled = true;
+    e.preventDefault(); var f = e.target, b = f.querySelector('[type=submit]');
+    var dupA = findDup(f.phone.value, -1);
+    if (dupA && !confirm("This number is already saved: " + dupA + ". Add anyway?")) return;
+    b.disabled = true;
     var row = { name: f.name.value.trim(), phone: f.phone.value.trim(), need: f.need.value.trim() || null, source: f.source.value, status: f.status.value,
       deal_value: f.deal.value === "" ? null : Math.max(0, +f.deal.value), notes: f.notes.value.trim() || null, is_hot: f.hot.checked, language: "en" };
     var r = await sb.from("contact_submissions").insert(row).select("id,created_at,name,phone,need,source,status,deal_value,notes,is_hot").single();
@@ -468,7 +485,7 @@ var CALL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
   /* ---------- leads sheet ---------- */
   var rows = [], sheetLoaded = false, cat = "all";
   var CAT = { car: "Car", realestate: "Real estate" };
-  var FIELDS = "id,business,contact_person,phone,notes,category,is_hot,stage,meeting_at";
+  var FIELDS = "id,business,contact_person,phone,notes,category,is_hot,stage,meeting_at,follow_up,project,deal_value";
   var FLAME = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2s5 4.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 1-3.5S9 11 11 11c0-4 1-9 1-9z"/></svg>';
   async function loadSheet() {
     if (sheetLoaded) return renderSheet();
@@ -476,35 +493,68 @@ var CALL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
     if (r.error) { $("#sheetBody").innerHTML = '<tr><td colspan="8" class="empty">Couldn\'t load. Try again.</td></tr>'; return; }
     rows = r.data || []; sheetLoaded = true; renderSheet();
   }
-  function cols() { return cat === "meeting" ? ["business", "contact_person", "phone", "meeting_at", "notes"] : ["business", "contact_person", "phone", "notes"]; }
-  var LABEL = { business: "Business", contact_person: "Contact person", phone: "Phone", meeting_at: "Meeting (day / time)", notes: "Notes" };
+  function cols() { return cat === "meeting" ? ["business", "contact_person", "phone", "meeting_at", "follow_up", "notes"] : cat === "client" ? ["business", "contact_person", "phone", "project", "deal_value", "notes"] : ["business", "contact_person", "phone", "follow_up", "notes"]; }
+  var LABEL = { business: "Business", contact_person: "Contact person", phone: "Phone", meeting_at: "Meeting (day / time)", follow_up: "Next call", project: "Project", deal_value: "Deal (EGP)", notes: "Notes" };
+  function isoDay(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function todayISO() { return isoDay(new Date()); }
+  function addDays(n) { var d = new Date(); d.setDate(d.getDate() + n); return isoDay(d); }
+  function fuLabel(v) {
+    if (!v) return { t: "\u2014", c: "" };
+    var t = todayISO(), d = new Date(v + "T00:00:00"), nice = d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+    if (v < t) return { t: "Overdue", c: "fu-over" };
+    if (v === t) return { t: "Today", c: "fu-today" };
+    if (v === addDays(1)) return { t: "Tomorrow", c: "" };
+    return { t: nice, c: "" };
+  }
+  function fuCell(r) {
+    var L = fuLabel(r.follow_up);
+    return '<td><select class="cell sel ' + L.c + '" data-c="follow_up"><option value="keep" selected>' + L.t + '</option><option value="0">Today</option><option value="1">Tomorrow</option><option value="3">In 3 days</option><option value="7">Next week</option><option value="14">In 2 weeks</option><option value="clear">Clear</option></select></td>';
+  }
+  function digits(p) { var d = String(p || "").replace(/\D/g, ""); return d.length >= 7 ? d.slice(-9) : ""; }
+  function findDup(phone, selfId) {
+    var k = digits(phone); if (!k) return null;
+    var a = rows.find(function (x) { return x.id !== selfId && digits(x.phone) === k; });
+    if (a) return (a.business || a.contact_person || "a row") + " (Leads" + (a.stage === "meeting" ? " \u2192 Meeting plans" : a.stage === "client" ? " \u2192 Live clients" : "") + ")";
+    var b = leads.find(function (x) { return digits(x.phone) === k; });
+    if (b) return b.name + " (APIs)";
+    return null;
+  }
   function inView(r) {
+    if (cat === "today") return r.stage !== "client" && r.follow_up && r.follow_up <= todayISO();
     if (cat === "meeting") return r.stage === "meeting";
-    if (r.stage === "meeting") return false;
+    if (cat === "client") return r.stage === "client";
+    if (r.stage === "meeting" || r.stage === "client") return false;
     if (cat === "hot") return r.is_hot;
     if (cat === "car" || cat === "realestate") return r.category === cat;
     return true;
   }
   function renderSheet() {
     var C = cols(), q = $("#sq").value.trim().toLowerCase();
-    $("#sheetHead").innerHTML = '<tr><th class="rn">#</th><th style="width:118px">Type</th>' + C.map(function (c) { return "<th>" + LABEL[c] + "</th>"; }).join("") + '<th style="width:250px"></th></tr>';
+    $("#sheetHead").innerHTML = '<tr><th class="rn">#</th><th style="width:96px">Type</th>' + C.map(function (c) { return "<th>" + LABEL[c] + "</th>"; }).join("") + '<th style="width:285px"></th></tr>';
+    var due = rows.filter(function (r) { return r.stage !== "client" && r.follow_up && r.follow_up <= todayISO(); }).length;
+    $("#todayBadge").textContent = due; $("#todayBadge").classList.toggle("hide", !due);
     var pool = rows.filter(inView);
+    if (cat === "today") pool.sort(function (a, b) { return a.follow_up < b.follow_up ? -1 : 1; });
     var list = pool.filter(function (r) { return !q || C.map(function (c) { return r[c] || ""; }).join(" ").toLowerCase().indexOf(q) > -1; });
     $("#scount").textContent = list.length + " of " + pool.length;
     var span = C.length + 3;
     if (!list.length) {
-      var msg = q ? "Nothing matches your search" : cat === "meeting" ? "No meetings yet. Press \u201c\u2192 Meeting\u201d on any lead to move it here." : cat === "hot" ? "No hot leads yet. Press the flame on any lead." : "Empty. Press \u201c+ Add row\u201d to start.";
+      var msg = q ? "Nothing matches your search" : cat === "today" ? "No calls due today. Set \u201cNext call\u201d on any lead." : cat === "client" ? "No live clients yet. Press \u201c\u2192 Client\u201d on a meeting when you win it." : cat === "meeting" ? "No meetings yet. Press \u201c\u2192 Meeting\u201d on any lead to move it here." : cat === "hot" ? "No hot leads yet. Press the flame on any lead." : "Empty. Press \u201c+ Add row\u201d to start.";
       $("#sheetBody").innerHTML = '<tr><td colspan="' + span + '" class="empty">' + msg + "</td></tr>"; return;
     }
     $("#sheetBody").innerHTML = list.map(function (r, n) {
       var sel = '<td><select class="cell sel" data-c="category"><option value=""' + (!r.category ? " selected" : "") + ">\u2014</option>" + Object.keys(CAT).map(function (k) { return '<option value="' + k + '"' + (r.category === k ? " selected" : "") + ">" + CAT[k] + "</option>"; }).join("") + "</select></td>";
       var cells = C.map(function (c) {
+        if (c === "follow_up") return fuCell(r);
+        if (c === "deal_value") return '<td><input class="cell" data-c="deal_value" type="number" min="0" step="1" inputmode="numeric" value="' + (r.deal_value == null ? "" : Math.round(r.deal_value)) + '" placeholder="0"></td>';
         var ta = c === "notes";
         return "<td><" + (ta ? "textarea" : "input") + ' class="cell" data-c="' + c + '" dir="auto"' + (c === "phone" ? ' inputmode="tel"' : "") + (c === "meeting_at" ? ' placeholder="e.g. Sunday 3pm"' : "") + (ta ? ' rows="1">' + esc(r[c]) + "</textarea>" : ' value="' + esc(r[c]) + '">') + "</td>";
       }).join("");
       var acts = '<td class="acts"><button class="flame' + (r.is_hot ? " on" : "") + '" data-hot="' + r.id + '" title="Hot lead">' + FLAME + "</button> " +
         (r.phone ? '<a class="call" href="' + telLink(r.phone) + '" title="Call">' + CALL + '</a> <a class="wa" href="' + waLink(r.phone) + '" target="_blank" rel="noopener" title="WhatsApp">' + WA + "</a> " : "") +
-        (r.stage === "meeting" ? '<button class="mv" data-move="lead" data-id="' + r.id + '" title="Back to leads">\u2190 Leads</button>' : '<button class="mv" data-move="meeting" data-id="' + r.id + '" title="Move to meeting plans">\u2192 Meeting</button>') +
+        (r.stage === "meeting" ? '<button class="mv" data-move="client" data-id="' + r.id + '" title="Won: move to live clients">\u2192 Client</button> <button class="mv" data-move="lead" data-id="' + r.id + '" title="Back to leads">\u2190 Leads</button>'
+          : r.stage === "client" ? '<button class="mv" data-move="meeting" data-id="' + r.id + '" title="Back to meeting plans">\u2190 Meeting</button>'
+          : '<button class="mv" data-move="meeting" data-id="' + r.id + '" title="Move to meeting plans">\u2192 Meeting</button>') +
         ' <button class="x" data-del="' + r.id + '" title="Delete row">\u00d7</button></td>';
       return '<tr data-id="' + r.id + '"><td class="rn">' + (n + 1) + "</td>" + sel + cells + acts + "</tr>";
     }).join("");
@@ -516,26 +566,33 @@ var CALL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
   }
   var saveT = {};
   $("#sheetBody").addEventListener("input", function (e) {
-    var c = e.target.closest(".cell"); if (!c || c.dataset.c === "category") return;
+    var c = e.target.closest(".cell"); if (!c || c.dataset.c === "category" || c.dataset.c === "follow_up") return;
     var id = +c.closest("tr").dataset.id, col = c.dataset.c, val = c.value;
+    if (col === "phone") { var dup = findDup(val, id); c.classList.toggle("dup", !!dup); if (dup) { clearTimeout(c._dt); c._dt = setTimeout(function () { toast("This number is already saved: " + dup); }, 700); } }
     var r = rows.find(function (x) { return x.id === id; }); if (r) r[col] = val;
     c.classList.add("saving"); clearTimeout(saveT[id + col]);
     saveT[id + col] = setTimeout(async function () {
-      var patch = {}; patch[col] = val.trim() || null;
+      var patch = {}; patch[col] = col === "deal_value" ? (val === "" ? null : Math.max(0, +val)) : (val.trim() || null);
       var res = await sb.from("crm_contacts").update(patch).eq("id", id);
       c.classList.remove("saving"); if (res.error) toast("Not saved, try again");
     }, 600);
   });
   $("#sheetBody").addEventListener("change", async function (e) {
-    var c = e.target; if (c.dataset.c !== "category") return;
-    var id = +c.closest("tr").dataset.id;
+    var c = e.target, id = +(c.closest("tr") || {}).dataset.id;
+    if (c.dataset.c === "follow_up") {
+      if (c.value === "keep") return;
+      var v = c.value === "clear" ? null : addDays(+c.value);
+      if (await patchRow(id, { follow_up: v })) { toast(v ? "Next call: " + fuLabel(v).t : "Cleared"); renderSheet(); }
+      return;
+    }
+    if (c.dataset.c !== "category") return;
     if (await patchRow(id, { category: c.value || null })) { toast("Saved"); renderSheet(); }
   });
   $("#sheetBody").addEventListener("click", async function (e) {
     var h = e.target.closest("[data-hot]");
     if (h) { var id = +h.dataset.hot, r = rows.find(function (x) { return x.id === id; }); if (await patchRow(id, { is_hot: !r.is_hot })) { toast(r.is_hot ? "Marked hot" : "Not hot anymore"); renderSheet(); } return; }
     var m = e.target.closest("[data-move]");
-    if (m) { if (await patchRow(+m.dataset.id, { stage: m.dataset.move })) { toast(m.dataset.move === "meeting" ? "Moved to Meeting plans" : "Moved back to Leads"); renderSheet(); } return; }
+    if (m) { if (await patchRow(+m.dataset.id, { stage: m.dataset.move })) { toast({ meeting: "Moved to Meeting plans", lead: "Moved back to Leads", client: "Moved to Live clients" }[m.dataset.move]); renderSheet(); } return; }
     var d = e.target.closest("[data-del]"); if (!d || !confirm("Delete this row?")) return;
     var did = +d.dataset.del, res = await sb.from("crm_contacts").delete().eq("id", did);
     if (res.error) return toast("Not deleted");
@@ -546,6 +603,8 @@ var CALL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
     if (cat === "car" || cat === "realestate") row.category = cat;
     if (cat === "hot") row.is_hot = true;
     if (cat === "meeting") row.stage = "meeting";
+    if (cat === "client") row.stage = "client";
+    if (cat === "today") row.follow_up = todayISO();
     var r = await sb.from("crm_contacts").insert(row).select(FIELDS).single();
     if (r.error) return toast("Couldn't add a row");
     rows.push(r.data); $("#sq").value = ""; renderSheet();
@@ -555,6 +614,43 @@ var CALL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
   $("#catChips").addEventListener("click", function (e) {
     var c = e.target.closest(".chip"); if (!c) return; cat = c.dataset.cat;
     document.querySelectorAll("#catChips .chip").forEach(function (x) { x.classList.toggle("on", x === c && cat !== "hot"); x.classList.toggle("hoton", x === c && cat === "hot"); }); renderSheet();
+  });
+
+  /* ---------- phone alerts (push notifications) ---------- */
+  var SWR = null;
+  function isIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); }
+  function standalone() { return matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; }
+  function b64(s) { var p = "=".repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")), a = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) a[i] = r.charCodeAt(i); return a; }
+  async function refreshBell() {
+    var b = $("#bellBtn"), on = false;
+    try { if (SWR && "PushManager" in window) on = !!(await SWR.pushManager.getSubscription()) && Notification.permission === "granted"; } catch (e) {}
+    b.classList.toggle("on", on); b.querySelector("span").textContent = on ? "Alerts on" : "Turn on alerts";
+  }
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").then(function (r) { SWR = r; refreshBell(); }).catch(function () {});
+  $("#bellBtn").addEventListener("click", async function () {
+    var b = this;
+    if (isIOS() && !standalone()) { $("#iosTip").classList.remove("hide"); return; }
+    if (!SWR || !("PushManager" in window) || !("Notification" in window)) { toast("This browser can't show alerts. Use Chrome, or the home-screen app on iPhone."); return; }
+    var sub = await SWR.pushManager.getSubscription();
+    if (sub && Notification.permission === "granted") {
+      if (!confirm("Alerts are on. Send a test notification now?")) return;
+      var t = await sb.functions.invoke("notify-lead", { body: { action: "test" } });
+      toast(t.error ? "Test failed, try again" : "Test sent, check your notifications"); return;
+    }
+    b.disabled = true;
+    try {
+      var perm = await Notification.requestPermission();
+      if (perm !== "granted") { toast("Alerts were blocked. Allow notifications in your settings."); return; }
+      var k = await sb.functions.invoke("notify-lead", { body: { action: "pubkey" } });
+      if (k.error || !k.data || !k.data.key) throw new Error("key");
+      sub = await SWR.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(k.data.key) });
+      var j = sub.toJSON();
+      var r = await sb.from("push_subscriptions").upsert({ endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth });
+      if (r.error) throw r.error;
+      await sb.functions.invoke("notify-lead", { body: { action: "test" } });
+      toast("Alerts on! You'll get a notification for every new lead.");
+    } catch (e) { toast("Couldn't turn on alerts, try again"); }
+    finally { b.disabled = false; refreshBell(); }
   });
 
   sb.auth.onAuthStateChange(function (ev) { if (ev === "SIGNED_OUT") showLogin(); });
