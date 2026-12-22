@@ -96,7 +96,8 @@ tr:last-child td{border-bottom:0}
 .mnav button:hover{background:var(--line)}
 .mnav b{min-width:140px;text-align:center;font-size:15px}
 .sheetbox{overflow-x:auto}
-.sheet{min-width:820px}
+.sheet{min-width:960px}
+.cell.sel{appearance:none;-webkit-appearance:none;cursor:pointer;font-weight:700}
 .sheet th,.sheet td{padding:0;border-bottom:1px solid var(--line);border-inline-end:1px solid var(--line)}
 .sheet th{padding:10px 12px}
 .sheet th:last-child,.sheet td:last-child{border-inline-end:0}
@@ -189,9 +190,10 @@ tr:last-child td{border-bottom:0}
         <div><h2>Leads</h2><p class="muted" style="font-size:14px">Your own list. Type in any cell, it saves by itself.</p></div>
         <button class="btn" id="addRow">+ Add row</button>
       </div>
-      <div class="fbar"><input class="in search" id="sq" type="search" placeholder="Search business, name, phone or notes…"><span class="muted" id="scount" style="font-size:13px"></span></div>
+      <div class="chips" id="catChips" style="margin-top:18px"><button class="chip on" data-cat="all">All</button><button class="chip" data-cat="car">Car leads</button><button class="chip" data-cat="realestate">Real estate leads</button></div>
+      <div class="fbar" style="margin-top:12px"><input class="in search" id="sq" type="search" placeholder="Search business, name, phone or notes…"><span class="muted" id="scount" style="font-size:13px"></span></div>
       <div class="box sheetbox" style="margin-top:12px">
-        <table class="sheet"><thead><tr><th class="rn">#</th><th>Business</th><th>Contact person</th><th>Phone</th><th>Notes</th><th></th></tr></thead><tbody id="sheetBody"></tbody></table>
+        <table class="sheet"><thead><tr><th class="rn">#</th><th style="width:150px">Type</th><th>Business</th><th>Contact person</th><th>Phone</th><th>Notes</th><th></th></tr></thead><tbody id="sheetBody"></tbody></table>
       </div>
     </section>
 
@@ -459,22 +461,24 @@ tr:last-child td{border-bottom:0}
   }
 
   /* ---------- leads sheet ---------- */
-  var rows = [], sheetLoaded = false;
+  var rows = [], sheetLoaded = false, cat = "all";
+  var CAT = { car: "Car", realestate: "Real estate" };
   async function loadSheet() {
     if (sheetLoaded) return renderSheet();
-    var r = await sb.from("crm_contacts").select("id,business,contact_person,phone,notes").order("created_at", { ascending: true }).order("id", { ascending: true }).limit(5000);
-    if (r.error) { $("#sheetBody").innerHTML = '<tr><td colspan="6" class="empty">Couldn\'t load. Try again.</td></tr>'; return; }
+    var r = await sb.from("crm_contacts").select("id,business,contact_person,phone,notes,category").order("created_at", { ascending: true }).order("id", { ascending: true }).limit(5000);
+    if (r.error) { $("#sheetBody").innerHTML = '<tr><td colspan="7" class="empty">Couldn\'t load. Try again.</td></tr>'; return; }
     rows = r.data || []; sheetLoaded = true; renderSheet();
   }
   var COLS = ["business", "contact_person", "phone", "notes"];
   function renderSheet() {
     var q = $("#sq").value.trim().toLowerCase();
-    var list = rows.filter(function (r) { return !q || COLS.map(function (c) { return r[c] || ""; }).join(" ").toLowerCase().indexOf(q) > -1; });
+    var list = rows.filter(function (r) { if (cat !== "all" && r.category !== cat) return false; return !q || COLS.map(function (c) { return r[c] || ""; }).join(" ").toLowerCase().indexOf(q) > -1; });
     $("#scount").textContent = list.length + " of " + rows.length;
-    if (!rows.length) { $("#sheetBody").innerHTML = '<tr><td colspan="6" class="empty">Empty. Press "+ Add row" to start.</td></tr>'; return; }
+    if (!rows.length) { $("#sheetBody").innerHTML = '<tr><td colspan="7" class="empty">Empty. Press "+ Add row" to start.</td></tr>'; return; }
     $("#sheetBody").innerHTML = list.map(function (r) {
       var i = rows.indexOf(r) + 1;
-      return '<tr data-id="' + r.id + '"><td class="rn">' + i + '</td>' + COLS.map(function (c) {
+      var sel = '<td><select class="cell sel" data-c="category"><option value=""' + (!r.category ? " selected" : "") + '>—</option>' + Object.keys(CAT).map(function (k) { return '<option value="' + k + '"' + (r.category === k ? " selected" : "") + '>' + CAT[k] + '</option>'; }).join("") + '</select></td>';
+      return '<tr data-id="' + r.id + '"><td class="rn">' + i + '</td>' + sel + COLS.map(function (c) {
         var tag = c === "notes" ? "textarea" : "input";
         return '<td><' + tag + ' class="cell" data-c="' + c + '" dir="auto"' + (c === "phone" ? ' inputmode="tel"' : '') + (tag === "textarea" ? ' rows="1">' + esc(r[c]) + '</textarea>' : ' value="' + esc(r[c]) + '">') + '</td>';
       }).join("") + '<td class="acts">' + (r.phone ? '<a class="wa" href="' + waLink(r.phone) + '" target="_blank" rel="noopener" title="WhatsApp">' + WA + '</a>' : '') + '<button class="x" data-del="' + r.id + '" title="Delete row">×</button></td></tr>';
@@ -482,7 +486,7 @@ tr:last-child td{border-bottom:0}
   }
   var saveT = {};
   $("#sheetBody").addEventListener("input", function (e) {
-    var c = e.target.closest(".cell"); if (!c) return;
+    var c = e.target.closest(".cell"); if (!c || c.dataset.c === "category") return;
     var tr = c.closest("tr"), id = +tr.dataset.id, col = c.dataset.c, val = c.value;
     var r = rows.find(function (x) { return x.id === id; }); if (r) r[col] = val;
     c.classList.add("saving"); clearTimeout(saveT[id + col]);
@@ -492,6 +496,13 @@ tr:last-child td{border-bottom:0}
       c.classList.remove("saving"); if (res.error) toast("Not saved, try again");
     }, 600);
   });
+  $("#sheetBody").addEventListener("change", async function (e) {
+    var c = e.target; if (c.dataset.c !== "category") return;
+    var id = +c.closest("tr").dataset.id, r = rows.find(function (x) { return x.id === id; });
+    var res = await sb.from("crm_contacts").update({ category: c.value || null }).eq("id", id);
+    if (res.error) return toast("Not saved, try again");
+    r.category = c.value || null; toast("Saved"); if (cat !== "all") renderSheet();
+  });
   $("#sheetBody").addEventListener("click", async function (e) {
     var d = e.target.closest("[data-del]"); if (!d || !confirm("Delete this row?")) return;
     var id = +d.dataset.del, r = await sb.from("crm_contacts").delete().eq("id", id);
@@ -499,12 +510,16 @@ tr:last-child td{border-bottom:0}
     rows = rows.filter(function (x) { return x.id !== id; }); renderSheet();
   });
   $("#addRow").addEventListener("click", async function () {
-    var r = await sb.from("crm_contacts").insert({}).select("id,business,contact_person,phone,notes").single();
+    var r = await sb.from("crm_contacts").insert(cat === "all" ? {} : { category: cat }).select("id,business,contact_person,phone,notes,category").single();
     if (r.error) return toast("Couldn't add a row");
     rows.push(r.data); $("#sq").value = ""; renderSheet();
     var cell = document.querySelector('#sheetBody tr[data-id="' + r.data.id + '"] .cell'); if (cell) { cell.focus(); cell.scrollIntoView({ block: "center" }); }
   });
   $("#sq").addEventListener("input", renderSheet);
+  $("#catChips").addEventListener("click", function (e) {
+    var c = e.target.closest(".chip"); if (!c) return; cat = c.dataset.cat;
+    document.querySelectorAll("#catChips .chip").forEach(function (x) { x.classList.toggle("on", x === c); }); renderSheet();
+  });
 
   sb.auth.onAuthStateChange(function (ev) { if (ev === "SIGNED_OUT") showLogin(); });
   start();
