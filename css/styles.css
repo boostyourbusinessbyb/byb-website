@@ -648,3 +648,7 @@ html:not([data-bg="glow"]) .bgfx u,html:not([data-bg="glow"]) .bgfx s{display:no
 .brand,.brand *{-webkit-tap-highlight-color:transparent}.brand:focus,.brand:focus-visible{outline:none!important;box-shadow:none!important}
 /* no filter/blend on the shine layers: avoids the flashing box on some GPUs */
 .h-flow,[data-theme="light"] .h-flow{filter:none!important;mix-blend-mode:normal!important}
+/* hero head: no animated filter (it drew a flashing box on some screens) - glow comes from the soft light behind */
+.h-base,[data-theme="light"] .h-base{filter:none!important;animation:none!important}
+.hero-head::before{inset:-25%;background:radial-gradient(closest-side,rgba(45,140,255,.45),rgba(45,140,255,.12) 55%,transparent 75%);animation:hglow 3.2s ease-in-out infinite}
+@keyframes hglow{50%{opacity:.55;transform:scale(.94)}}
