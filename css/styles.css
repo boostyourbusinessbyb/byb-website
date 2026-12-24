@@ -536,3 +536,13 @@ html:not([data-bg="glow"]) .bgfx u,html:not([data-bg="glow"]) .bgfx s{display:no
 .svc-x{position:absolute;top:14px;inset-inline-end:14px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:inherit;font-size:20px;line-height:1;cursor:pointer}
 .svc-cta{margin-top:20px;width:100%}
 .svc-open .fab{display:none}
+/* popup: section look */
+.svc-box{background:radial-gradient(120% 60% at 50% 0%,rgba(45,140,255,.16),transparent 60%),radial-gradient(80% 50% at 100% 100%,rgba(37,211,102,.08),transparent 60%),#0a0b10;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+@media (min-width:700px){.svc-box{max-width:760px;padding:40px}.svc-box.wide{max-width:1040px}}
+.svc-box .wa-eb{display:inline-flex;padding:6px 14px;border:1px solid var(--line);border-radius:99px;background:rgba(45,140,255,.1);color:var(--ink);font-size:12px;margin-bottom:12px}
+.svc-box h3.h2{font-size:clamp(30px,6vw,52px);line-height:1.1;font-weight:800;padding-inline-end:40px}
+.svc-box .sub{font-size:16px}
+.svc-box .wa-grid{margin-top:22px}
+.svc-box .wa-list li{font-size:16px}
+.svc-box .wa-chat{margin-top:0}
+@media (min-width:900px){.svc-box .wa-steps{grid-template-columns:repeat(3,1fr)}.svc-box.wide .wa-chat{max-width:440px}}

@@ -16,13 +16,13 @@
 <meta name="twitter:title" content="BYB | Boost Your Business">
 <meta name="twitter:description" content="مواقع وأنظمة CRM وتطبيقات. يا تتشاف يا تتنسى.">
 <meta name="twitter:image" content="assets/img/og-image.png">
-<link rel="icon" href="assets/img/favicon.png?v=42" type="image/png">
-<link rel="apple-touch-icon" href="assets/img/favicon.png?v=42">
+<link rel="icon" href="assets/img/favicon.png?v=43" type="image/png">
+<link rel="apple-touch-icon" href="assets/img/favicon.png?v=43">
 <link rel="preload" as="image" href="assets/img/head.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css?v=42">
+<link rel="stylesheet" href="css/styles.css?v=43">
 <script>try{var t=localStorage.getItem('byb-theme');if(t)document.documentElement.dataset.theme=t;var l=localStorage.getItem('byb-lang');if(l==='en'){document.documentElement.lang='en';document.documentElement.dir='ltr';}}catch(e){}</script>
 </head>
 <body>
@@ -88,26 +88,30 @@
   <div class="svc-box" role="dialog" aria-modal="true">
     <button class="svc-x" type="button" data-close aria-label="Close">×</button>
       <div class="svc-panel" data-panel="web" hidden>
-        <h3 data-i18n="svc.web.t"></h3>
+        <p class="eb wa-eb" data-i18n="svc.h1">بنقدم إيه</p>
+        <h3 class="h2" data-i18n="svc.web.t"></h3>
         <p class="sub" data-i18n="d.web.sub"></p>
         <ul class="wa-list"><li data-i18n="d.web.1"></li><li data-i18n="d.web.2"></li><li data-i18n="d.web.3"></li><li data-i18n="d.web.4"></li><li data-i18n="d.web.5"></li></ul>
       </div>
       <div class="svc-panel" data-panel="crm" hidden>
-        <h3 data-i18n="svc.crm.t"></h3>
+        <p class="eb wa-eb" data-i18n="svc.h1">بنقدم إيه</p>
+        <h3 class="h2" data-i18n="svc.crm.t"></h3>
         <p class="sub" data-i18n="d.crm.sub"></p>
         <ul class="wa-list"><li data-i18n="d.crm.1"></li><li data-i18n="d.crm.2"></li><li data-i18n="d.crm.3"></li><li data-i18n="d.crm.4"></li><li data-i18n="d.crm.5"></li></ul>
       </div>
       <div class="svc-panel" data-panel="app" hidden>
-        <h3 data-i18n="svc.app.t"></h3>
+        <p class="eb wa-eb" data-i18n="svc.h1">بنقدم إيه</p>
+        <h3 class="h2" data-i18n="svc.app.t"></h3>
         <p class="sub" data-i18n="d.app.sub"></p>
         <ul class="wa-list"><li data-i18n="d.app.1"></li><li data-i18n="d.app.2"></li><li data-i18n="d.app.3"></li><li data-i18n="d.app.4"></li></ul>
       </div>
-      <div class="svc-panel" data-panel="wa" hidden>
-        <h3 data-i18n="svc.wa.t"></h3>
+      <div class="svc-panel wa-panel" data-panel="wa" hidden>
+        <p class="eb wa-eb" data-i18n="wa.eb">خدمة جديدة</p>
+        <h3 class="h2" data-i18n="svc.wa.t"></h3>
         <p class="sub" data-i18n="d.wa.sub"></p>
-        <ul class="wa-list"><li data-i18n="d.wa.1"></li><li data-i18n="d.wa.2"></li><li data-i18n="d.wa.3"></li><li data-i18n="d.wa.4"></li><li data-i18n="d.wa.5"></li></ul>
-        <ol class="wa-steps"><li><span>1</span><p data-i18n="wa.s1"></p></li><li><span>2</span><p data-i18n="wa.s2"></p></li><li><span>3</span><p data-i18n="wa.s3"></p></li></ol>
-        <div class="wa-chat" aria-label="Example">
+        <div class="wa-grid">
+          <ul class="wa-list"><li data-i18n="d.wa.1"></li><li data-i18n="d.wa.2"></li><li data-i18n="d.wa.3"></li><li data-i18n="d.wa.4"></li><li data-i18n="d.wa.5"></li></ul>
+          <div class="wa-chat" aria-label="Example">
         <p class="wa-chat-h"><span class="dot"></span><b data-i18n="wa.ex.shop">معرض أثاث</b><small>11:04 PM</small></p>
         <p class="bub in" data-i18n="wa.ex.q"></p>
         <p class="bub out" data-i18n="wa.ex.a"></p>
@@ -115,6 +119,8 @@
         <p class="bub out" data-i18n="wa.ex.a2"></p>
         <p class="wa-chat-f" data-i18n="wa.ex.note"></p>
       </div>
+        </div>
+        <ol class="wa-steps"><li><span>1</span><p data-i18n="wa.s1"></p></li><li><span>2</span><p data-i18n="wa.s2"></p></li><li><span>3</span><p data-i18n="wa.s3"></p></li></ol>
       </div>
     <a class="btn svc-cta" href="#contact" data-close data-i18n="wa.cta">كلمنا عشان تعرف السعر</a>
   </div>
@@ -184,11 +190,11 @@
   <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2s-1 .3-3.4-.7a11.6 11.6 0 0 1-4.5-4c-.4-.5-1-1.5-1-2.8s.7-2 1-2.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.4c-.1.2-.3.3-.1.6a8.5 8.5 0 0 0 1.6 2 7.7 7.7 0 0 0 2.3 1.4c.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.3s0 .7-.2 1.2z"/></svg>
 </a>
 
-<script src="js/config.js?v=42"></script>
-<script src="js/i18n.js?v=42"></script>
-<script src="js/main.js?v=42"></script>
-<script src="js/bg.js?v=42" defer></script>
-<script src="js/gl.js?v=42" defer></script>
-<script src="js/picker.js?v=42"></script>
+<script src="js/config.js?v=43"></script>
+<script src="js/i18n.js?v=43"></script>
+<script src="js/main.js?v=43"></script>
+<script src="js/bg.js?v=43" defer></script>
+<script src="js/gl.js?v=43" defer></script>
+<script src="js/picker.js?v=43"></script>
 </body>
 </html>
