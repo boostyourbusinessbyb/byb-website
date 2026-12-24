@@ -117,6 +117,7 @@ tr:last-child td{border-bottom:0}
 .cell:focus{background:rgba(45,140,255,.08);box-shadow:inset 0 0 0 2px var(--blue)}
 textarea.cell{overflow:hidden;white-space:pre-wrap;overflow-wrap:break-word;line-height:1.45;height:44px}
 .sheet .h-business{width:16%}.sheet .h-contact_person{width:11%}.sheet .h-phone{width:15%}.sheet .h-notes{width:28%}.sheet .h-follow_up{width:110px}.sheet .h-meeting_at{width:12%}.sheet .h-project{width:14%}.sheet .h-deal_value{width:110px}.sheet td{vertical-align:top}.sheet td.acts,.sheet td.rn{vertical-align:middle}
+.subchips .chip{font-size:12px;padding:6px 14px}
 .cell.saving{box-shadow:inset 0 0 0 2px var(--warn)}
 .sheet .acts{width:285px;white-space:nowrap;padding:0 8px}
 .sheet .acts a,.sheet .acts button{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;vertical-align:middle;margin:1px 0}
@@ -210,7 +211,7 @@ textarea.cell{overflow:hidden;white-space:pre-wrap;overflow-wrap:break-word;line
         <div><h2>Leads</h2><p class="muted" style="font-size:14px">Your own list. Type in any cell, it saves by itself.</p></div>
         <button class="btn" id="addRow">+ Add row</button>
       </div>
-      <div class="chips" id="catChips" style="margin-top:18px"><button class="chip" data-cat="today">Today's calls <span class="badge hide" id="todayBadge" style="position:static;transform:none;margin:0 0 0 4px">0</span></button><button class="chip on" data-cat="all">All</button><button class="chip" data-cat="car">Car leads</button><button class="chip" data-cat="realestate">Real estate leads</button><button class="chip hotbtn" data-cat="hot"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2s5 4.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 1-3.5S9 11 11 11c0-4 1-9 1-9z"/></svg>Hot</button><button class="chip" data-cat="meeting">Meeting plans</button><button class="chip" data-cat="client">Live clients</button></div>
+      <div class="chips" id="catChips" style="margin-top:18px"><button class="chip" data-cat="today">Today's calls <span class="badge hide" id="todayBadge" style="position:static;transform:none;margin:0 0 0 4px">0</span></button><button class="chip on" data-cat="all">All</button><button class="chip" data-cat="car">Car leads</button><button class="chip" data-cat="realestate">Real estate leads</button><button class="chip hotbtn" data-cat="hot"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2s5 4.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 1-3.5S9 11 11 11c0-4 1-9 1-9z"/></svg>Hot</button><button class="chip" data-cat="meeting_car">Car meeting plans</button><button class="chip" data-cat="meeting_re">Real estate meeting plans</button><button class="chip" data-cat="client">Live clients</button></div>
       <div class="fbar" style="margin-top:12px"><input class="in search" id="sq" type="search" placeholder="Search business, name, phone or notes…"><span class="muted" id="scount" style="font-size:13px"></span></div>
       <div class="box sheetbox" style="margin-top:12px">
         <table class="sheet"><thead id="sheetHead"></thead><tbody id="sheetBody"></tbody></table>
@@ -496,7 +497,7 @@ var CALL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
     if (r.error) { $("#sheetBody").innerHTML = '<tr><td colspan="8" class="empty">Couldn\'t load. Try again.</td></tr>'; return; }
     rows = r.data || []; sheetLoaded = true; renderSheet();
   }
-  function cols() { return cat === "meeting" ? ["business", "contact_person", "phone", "meeting_at", "follow_up", "notes"] : cat === "client" ? ["business", "contact_person", "phone", "project", "deal_value", "notes"] : ["business", "contact_person", "phone", "follow_up", "notes"]; }
+  function cols() { return isM() ? ["business", "contact_person", "phone", "meeting_at", "follow_up", "notes"] : cat === "client" ? ["business", "contact_person", "phone", "project", "deal_value", "notes"] : ["business", "contact_person", "phone", "follow_up", "notes"]; }
   var LABEL = { business: "Business", contact_person: "Contact person", phone: "Phone", meeting_at: "Meeting (day / time)", follow_up: "Next call", project: "Project", deal_value: "Deal (EGP)", notes: "Notes" };
   function isoDay(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
   function todayISO() { return isoDay(new Date()); }
@@ -524,7 +525,7 @@ var CALL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
   }
   function inView(r) {
     if (cat === "today") return r.stage !== "client" && r.follow_up && r.follow_up <= todayISO();
-    if (cat === "meeting") return r.stage === "meeting";
+    if (isM()) return r.stage === "meeting" && (r.category || "car") === mcat();
     if (cat === "client") return r.stage === "client";
     if (r.stage === "meeting" || r.stage === "client") return false;
     if (cat === "hot") return r.is_hot;
@@ -533,7 +534,7 @@ var CALL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
   }
   function renderSheet() {
     var C = cols(), q = $("#sq").value.trim().toLowerCase();
-    $("#sheetHead").innerHTML = '<tr><th class="rn">#</th><th style="width:96px">Type</th>' + C.map(function (c) { return '<th class="h-' + c + '">' + LABEL[c] + "</th>"; }).join("") + '<th style="width:285px"></th></tr>';
+    $("#sheetHead").innerHTML = '<tr><th class="rn">#</th><th style="width:118px">Type</th>' + C.map(function (c) { return '<th class="h-' + c + '">' + LABEL[c] + "</th>"; }).join("") + '<th style="width:285px"></th></tr>';
     var due = rows.filter(function (r) { return r.stage !== "client" && r.follow_up && r.follow_up <= todayISO(); }).length;
     $("#todayBadge").textContent = due; $("#todayBadge").classList.toggle("hide", !due);
     var pool = rows.filter(inView);
@@ -542,7 +543,7 @@ var CALL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
     $("#scount").textContent = list.length + " of " + pool.length;
     var span = C.length + 3;
     if (!list.length) {
-      var msg = q ? "Nothing matches your search" : cat === "today" ? "No calls due today. Set \u201cNext call\u201d on any lead." : cat === "client" ? "No live clients yet. Press \u201c\u2192 Client\u201d on a meeting when you win it." : cat === "meeting" ? "No meetings yet. Press \u201c\u2192 Meeting\u201d on any lead to move it here." : cat === "hot" ? "No hot leads yet. Press the flame on any lead." : "Empty. Press \u201c+ Add row\u201d to start.";
+      var msg = q ? "Nothing matches your search" : cat === "today" ? "No calls due today. Set \u201cNext call\u201d on any lead." : cat === "client" ? "No live clients yet. Press \u201c\u2192 Client\u201d on a meeting when you win it." : isM() ? "No meetings yet. Press \u201c\u2192 Meeting\u201d on any lead to move it here." : cat === "hot" ? "No hot leads yet. Press the flame on any lead." : "Empty. Press \u201c+ Add row\u201d to start.";
       $("#sheetBody").innerHTML = '<tr><td colspan="' + span + '" class="empty">' + msg + "</td></tr>"; return;
     }
     $("#sheetBody").innerHTML = list.map(function (r, n) {
@@ -609,7 +610,7 @@ var CALL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
     var row = {};
     if (cat === "car" || cat === "realestate") row.category = cat;
     if (cat === "hot") row.is_hot = true;
-    if (cat === "meeting") row.stage = "meeting";
+    if (isM()) { row.stage = "meeting"; row.category = mcat(); }
     if (cat === "client") row.stage = "client";
     if (cat === "today") row.follow_up = todayISO();
     var r = await sb.from("crm_contacts").insert(row).select(FIELDS).single();
@@ -622,6 +623,8 @@ var CALL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
     var c = e.target.closest(".chip"); if (!c) return; cat = c.dataset.cat;
     document.querySelectorAll("#catChips .chip").forEach(function (x) { x.classList.toggle("on", x === c && cat !== "hot"); x.classList.toggle("hoton", x === c && cat === "hot"); }); renderSheet();
   });
+  function isM() { return cat === "meeting_car" || cat === "meeting_re"; }
+  function mcat() { return cat === "meeting_re" ? "realestate" : "car"; }
 
   /* ---------- phone alerts (push notifications) ---------- */
   var SWR = null;
