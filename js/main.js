@@ -406,6 +406,23 @@
 
   /* ---------- Start ---------- */
   var y = document.getElementById("yr"); if (y) y.textContent = "2024 – " + new Date().getFullYear();
+
+  /* service details popup */
+  (function () {
+    var m = document.getElementById("svcModal"); if (!m) return;
+    function open(k) {
+      m.querySelectorAll(".svc-panel").forEach(function (p) { p.hidden = p.dataset.panel !== k; });
+      m.hidden = false; document.documentElement.style.overflow = "hidden"; document.documentElement.classList.add("svc-open");
+      requestAnimationFrame(function () { m.classList.add("on"); });
+    }
+    function close() { m.classList.remove("on"); document.documentElement.style.overflow = ""; document.documentElement.classList.remove("svc-open"); setTimeout(function () { m.hidden = true; }, 200); }
+    document.querySelectorAll(".svc-card").forEach(function (c) {
+      c.addEventListener("click", function () { open(c.dataset.svc); });
+      c.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(c.dataset.svc); } });
+    });
+    m.querySelectorAll("[data-close]").forEach(function (el) { el.addEventListener("click", close); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !m.hidden) close(); });
+  })();
   applyLang(lang());
   splitWords();
 })();
