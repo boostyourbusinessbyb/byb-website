@@ -646,3 +646,5 @@ html:not([data-bg="glow"]) .bgfx u,html:not([data-bg="glow"]) .bgfx s{display:no
 .svc-box .wa-steps li span{width:28px;height:28px}
 .svc-txt .svc-cta{margin-top:22px}
 .brand,.brand *{-webkit-tap-highlight-color:transparent}.brand:focus,.brand:focus-visible{outline:none!important;box-shadow:none!important}
+/* no filter/blend on the shine layers: avoids the flashing box on some GPUs */
+.h-flow,[data-theme="light"] .h-flow{filter:none!important;mix-blend-mode:normal!important}
