@@ -151,7 +151,7 @@
     });
   }
 
-  /* ---------- Contact form: save in Supabase + open WhatsApp ---------- */
+  /* ---------- Contact form: save in Supabase (goes to the CRM) ---------- */
   var form = document.getElementById("form"), msg = document.getElementById("formMsg");
   form.addEventListener("submit", function (e) {
     e.preventDefault();
@@ -164,17 +164,14 @@
     if (name.length < 2 || !/^[+0-9\s-]{5,30}$/.test(phone)) { msg.textContent = t("ct.invalid"); msg.classList.add("err"); return; }
     var btn = form.querySelector("button[type=submit]");
     btn.disabled = true; btn.textContent = t("ct.sending");
-    var waText = t("wa.form").replace("{name}", name).replace("{phone}", phone).replace("{need}", need || "-");
-    var waWin = window.open("", "_blank");
 
     function done(ok) {
       btn.disabled = false; btn.textContent = t("ct.send");
       msg.textContent = ok ? t("ct.ok") : t("ct.err"); msg.classList.add(ok ? "ok" : "err");
-      if (waWin) { waWin.location = waUrl(waText); } else { window.location.href = waUrl(waText); }
       if (ok) form.reset();
     }
 
-    if (!C.SUPABASE_URL || !C.SUPABASE_ANON_KEY) { done(true); return; }
+    if (!C.SUPABASE_URL || !C.SUPABASE_ANON_KEY) { done(false); return; }
     fetch(C.SUPABASE_URL.replace(/\/$/, "") + "/rest/v1/contact_submissions", {
       method: "POST",
       headers: {
