@@ -412,7 +412,7 @@
     var m = document.getElementById("svcModal"); if (!m) return;
     function open(k) {
       m.querySelectorAll(".svc-panel").forEach(function (p) { p.hidden = p.dataset.panel !== k; p.classList.remove("play"); if (!p.hidden) { void p.offsetWidth; p.classList.add("play"); } });
-      m.querySelector(".svc-box").classList.add("wide"); m.hidden = false; document.documentElement.style.overflow = "hidden"; document.documentElement.classList.add("svc-open");
+      m.querySelector(".svc-box").classList.add("wide"); m.querySelectorAll(".svc-cta").forEach(function (b) { b.href = waUrl(t("wa.svcmsg").replace("{s}", t("svc." + k + ".t"))); }); m.hidden = false; document.documentElement.style.overflow = "hidden"; document.documentElement.classList.add("svc-open");
       requestAnimationFrame(function () { m.classList.add("on"); });
     }
     function close() { m.classList.remove("on"); document.documentElement.style.overflow = ""; document.documentElement.classList.remove("svc-open"); setTimeout(function () { m.hidden = true; }, 200); }
