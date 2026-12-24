@@ -645,3 +645,4 @@ html:not([data-bg="glow"]) .bgfx u,html:not([data-bg="glow"]) .bgfx s{display:no
 @media (prefers-reduced-motion:reduce){.svc-modal *{animation:none!important}}
 .svc-box .wa-steps li span{width:28px;height:28px}
 .svc-txt .svc-cta{margin-top:22px}
+.brand,.brand *{-webkit-tap-highlight-color:transparent}.brand:focus,.brand:focus-visible{outline:none!important;box-shadow:none!important}
