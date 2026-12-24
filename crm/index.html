@@ -106,7 +106,7 @@ tr:last-child td{border-bottom:0}
 .mnav button:hover{background:var(--line)}
 .mnav b{min-width:140px;text-align:center;font-size:15px}
 .sheetbox{overflow-x:auto}
-.sheet{min-width:1000px;table-layout:fixed}
+.sheet{min-width:1150px;table-layout:fixed}
 .cell.sel{appearance:none;-webkit-appearance:none;cursor:pointer;font-weight:700}
 .sheet th,.sheet td{padding:0;border-bottom:1px solid var(--line);border-inline-end:1px solid var(--line)}
 .sheet th{padding:10px 12px}
@@ -115,6 +115,8 @@ tr:last-child td{border-bottom:0}
 .sheet td.rn{padding:0 6px}
 .cell{width:100%;background:transparent;border:0;padding:12px;font-size:14px;color:var(--ink);outline:none;min-height:44px;resize:none;display:block;font:inherit}
 .cell:focus{background:rgba(45,140,255,.08);box-shadow:inset 0 0 0 2px var(--blue)}
+textarea.cell{overflow:hidden;white-space:pre-wrap;overflow-wrap:break-word;line-height:1.45;height:44px}
+.sheet .h-business{width:16%}.sheet .h-contact_person{width:11%}.sheet .h-phone{width:15%}.sheet .h-notes{width:28%}.sheet .h-follow_up{width:110px}.sheet .h-meeting_at{width:12%}.sheet .h-project{width:14%}.sheet .h-deal_value{width:110px}.sheet td{vertical-align:top}.sheet td.acts,.sheet td.rn{vertical-align:middle}
 .cell.saving{box-shadow:inset 0 0 0 2px var(--warn)}
 .sheet .acts{width:285px;white-space:nowrap;padding:0 8px}
 .sheet .acts a,.sheet .acts button{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;vertical-align:middle;margin:1px 0}
@@ -316,6 +318,7 @@ var CALL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
       $("#leads").classList.toggle("hide", n.dataset.tab !== "leads");
       $("#mkt").classList.toggle("hide", n.dataset.tab !== "mkt");
       $("#sheet").classList.toggle("hide", n.dataset.tab !== "sheet");
+      if (n.dataset.tab === "sheet") requestAnimationFrame(fitAll);
       if (n.dataset.tab === "sheet") loadSheet();
       if (n.dataset.tab === "mkt") renderMkt();
     });
@@ -530,7 +533,7 @@ var CALL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
   }
   function renderSheet() {
     var C = cols(), q = $("#sq").value.trim().toLowerCase();
-    $("#sheetHead").innerHTML = '<tr><th class="rn">#</th><th style="width:96px">Type</th>' + C.map(function (c) { return "<th>" + LABEL[c] + "</th>"; }).join("") + '<th style="width:285px"></th></tr>';
+    $("#sheetHead").innerHTML = '<tr><th class="rn">#</th><th style="width:96px">Type</th>' + C.map(function (c) { return '<th class="h-' + c + '">' + LABEL[c] + "</th>"; }).join("") + '<th style="width:285px"></th></tr>';
     var due = rows.filter(function (r) { return r.stage !== "client" && r.follow_up && r.follow_up <= todayISO(); }).length;
     $("#todayBadge").textContent = due; $("#todayBadge").classList.toggle("hide", !due);
     var pool = rows.filter(inView);
@@ -547,7 +550,7 @@ var CALL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
       var cells = C.map(function (c) {
         if (c === "follow_up") return fuCell(r);
         if (c === "deal_value") return '<td><input class="cell" data-c="deal_value" type="number" min="0" step="1" inputmode="numeric" value="' + (r.deal_value == null ? "" : Math.round(r.deal_value)) + '" placeholder="0"></td>';
-        var ta = c === "notes";
+        var ta = true;
         return "<td><" + (ta ? "textarea" : "input") + ' class="cell" data-c="' + c + '" dir="auto"' + (c === "phone" ? ' inputmode="tel"' : "") + (c === "meeting_at" ? ' placeholder="e.g. Sunday 3pm"' : "") + (ta ? ' rows="1">' + esc(r[c]) + "</textarea>" : ' value="' + esc(r[c]) + '">') + "</td>";
       }).join("");
       var acts = '<td class="acts"><button class="flame' + (r.is_hot ? " on" : "") + '" data-hot="' + r.id + '" title="Hot lead">' + FLAME + "</button> " +
@@ -558,7 +561,11 @@ var CALL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
         ' <button class="x" data-del="' + r.id + '" title="Delete row">\u00d7</button></td>';
       return '<tr data-id="' + r.id + '"><td class="rn">' + (n + 1) + "</td>" + sel + cells + acts + "</tr>";
     }).join("");
+    fitAll();
   }
+  function fit(t) { t.style.height = "auto"; t.style.height = Math.max(44, t.scrollHeight) + "px"; }
+  function fitAll() { document.querySelectorAll("#sheetBody textarea.cell").forEach(fit); }
+  window.addEventListener("resize", function () { clearTimeout(fitAll.t); fitAll.t = setTimeout(fitAll, 150); });
   async function patchRow(id, patch) {
     var res = await sb.from("crm_contacts").update(patch).eq("id", id);
     if (res.error) { toast("Not saved, try again"); return false; }
@@ -566,7 +573,7 @@ var CALL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
   }
   var saveT = {};
   $("#sheetBody").addEventListener("input", function (e) {
-    var c = e.target.closest(".cell"); if (!c || c.dataset.c === "category" || c.dataset.c === "follow_up") return;
+    var c = e.target.closest(".cell"); if (c && c.tagName === "TEXTAREA") fit(c); if (!c || c.dataset.c === "category" || c.dataset.c === "follow_up") return;
     var id = +c.closest("tr").dataset.id, col = c.dataset.c, val = c.value;
     if (col === "phone") { var dup = findDup(val, id); c.classList.toggle("dup", !!dup); if (dup) { clearTimeout(c._dt); c._dt = setTimeout(function () { toast("This number is already saved: " + dup); }, 700); } }
     var r = rows.find(function (x) { return x.id === id; }); if (r) r[col] = val;
