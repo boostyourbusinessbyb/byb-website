@@ -211,7 +211,7 @@ textarea.cell{overflow:hidden;white-space:pre-wrap;overflow-wrap:break-word;line
         <div><h2>Leads</h2><p class="muted" style="font-size:14px">Your own list. Type in any cell, it saves by itself.</p></div>
         <button class="btn" id="addRow">+ Add row</button>
       </div>
-      <div class="chips" id="catChips" style="margin-top:18px"><button class="chip" data-cat="today">Today's calls <span class="badge hide" id="todayBadge" style="position:static;transform:none;margin:0 0 0 4px">0</span></button><button class="chip on" data-cat="all">All</button><button class="chip" data-cat="car">Car leads</button><button class="chip" data-cat="realestate">Real estate leads</button><button class="chip hotbtn" data-cat="hot"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2s5 4.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 1-3.5S9 11 11 11c0-4 1-9 1-9z"/></svg>Hot</button><button class="chip" data-cat="meeting_car">Car meeting plans</button><button class="chip" data-cat="meeting_re">Real estate meeting plans</button><button class="chip" data-cat="client">Live clients</button></div>
+      <div class="chips" id="catChips" style="margin-top:18px"><button class="chip" data-cat="today">Today's calls <span class="badge hide" id="todayBadge" style="position:static;transform:none;margin:0 0 0 4px">0</span></button><button class="chip on" data-cat="all">All</button><button class="chip" data-cat="car">Car leads</button><button class="chip" data-cat="realestate">Real estate leads</button><button class="chip hotbtn" data-cat="hot_car"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2s5 4.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 1-3.5S9 11 11 11c0-4 1-9 1-9z"/></svg>Car hot</button><button class="chip hotbtn" data-cat="hot_re"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2s5 4.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 1-3.5S9 11 11 11c0-4 1-9 1-9z"/></svg>Real estate hot</button><button class="chip" data-cat="meeting_car">Car meeting plans</button><button class="chip" data-cat="meeting_re">Real estate meeting plans</button><button class="chip" data-cat="client">Live clients</button></div>
       <div class="fbar" style="margin-top:12px"><input class="in search" id="sq" type="search" placeholder="Search business, name, phone or notes…"><span class="muted" id="scount" style="font-size:13px"></span></div>
       <div class="box sheetbox" style="margin-top:12px">
         <table class="sheet"><thead id="sheetHead"></thead><tbody id="sheetBody"></tbody></table>
@@ -528,7 +528,7 @@ var CALL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
     if (isM()) return r.stage === "meeting" && (r.category || "car") === mcat();
     if (cat === "client") return r.stage === "client";
     if (r.stage === "meeting" || r.stage === "client") return false;
-    if (cat === "hot") return r.is_hot;
+    if (isH()) return r.is_hot && (r.category || "car") === (cat === "hot_re" ? "realestate" : "car");
     if (cat === "car" || cat === "realestate") return r.category === cat;
     return true;
   }
@@ -543,7 +543,7 @@ var CALL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
     $("#scount").textContent = list.length + " of " + pool.length;
     var span = C.length + 3;
     if (!list.length) {
-      var msg = q ? "Nothing matches your search" : cat === "today" ? "No calls due today. Set \u201cNext call\u201d on any lead." : cat === "client" ? "No live clients yet. Press \u201c\u2192 Client\u201d on a meeting when you win it." : isM() ? "No meetings yet. Press \u201c\u2192 Meeting\u201d on any lead to move it here." : cat === "hot" ? "No hot leads yet. Press the flame on any lead." : "Empty. Press \u201c+ Add row\u201d to start.";
+      var msg = q ? "Nothing matches your search" : cat === "today" ? "No calls due today. Set \u201cNext call\u201d on any lead." : cat === "client" ? "No live clients yet. Press \u201c\u2192 Client\u201d on a meeting when you win it." : isM() ? "No meetings yet. Press \u201c\u2192 Meeting\u201d on any lead to move it here." : isH() ? "No hot leads yet. Press the flame on any lead." : "Empty. Press \u201c+ Add row\u201d to start.";
       $("#sheetBody").innerHTML = '<tr><td colspan="' + span + '" class="empty">' + msg + "</td></tr>"; return;
     }
     $("#sheetBody").innerHTML = list.map(function (r, n) {
@@ -609,7 +609,7 @@ var CALL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
   $("#addRow").addEventListener("click", async function () {
     var row = {};
     if (cat === "car" || cat === "realestate") row.category = cat;
-    if (cat === "hot") row.is_hot = true;
+    if (isH()) { row.is_hot = true; row.category = cat === "hot_re" ? "realestate" : "car"; }
     if (isM()) { row.stage = "meeting"; row.category = mcat(); }
     if (cat === "client") row.stage = "client";
     if (cat === "today") row.follow_up = todayISO();
@@ -621,8 +621,9 @@ var CALL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
   $("#sq").addEventListener("input", renderSheet);
   $("#catChips").addEventListener("click", function (e) {
     var c = e.target.closest(".chip"); if (!c) return; cat = c.dataset.cat;
-    document.querySelectorAll("#catChips .chip").forEach(function (x) { x.classList.toggle("on", x === c && cat !== "hot"); x.classList.toggle("hoton", x === c && cat === "hot"); }); renderSheet();
+    document.querySelectorAll("#catChips .chip").forEach(function (x) { x.classList.toggle("on", x === c && !isH()); x.classList.toggle("hoton", x === c && isH()); }); renderSheet();
   });
+  function isH() { return cat === "hot_car" || cat === "hot_re"; }
   function isM() { return cat === "meeting_car" || cat === "meeting_re"; }
   function mcat() { return cat === "meeting_re" ? "realestate" : "car"; }
 
