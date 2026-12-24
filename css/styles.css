@@ -546,3 +546,102 @@ html:not([data-bg="glow"]) .bgfx u,html:not([data-bg="glow"]) .bgfx s{display:no
 .svc-box .wa-list li{font-size:16px}
 .svc-box .wa-chat{margin-top:0}
 @media (min-width:900px){.svc-box .wa-steps{grid-template-columns:repeat(3,1fr)}.svc-box.wide .wa-chat{max-width:440px}}
+/* popup mockups */
+.mock{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:14px;width:100%;max-width:440px;justify-self:center;position:relative;overflow:hidden}
+.mw-bar{display:flex;align-items:center;gap:6px;padding-bottom:10px;border-bottom:1px solid var(--line);direction:ltr}
+.mw-bar i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.mw-bar span{margin-inline-start:8px;flex:1;font-size:11px;color:var(--muted);background:var(--surface-2);border-radius:99px;padding:4px 10px}
+.mw-hero{display:flex;flex-direction:column;gap:6px;padding:22px 6px 16px;background:radial-gradient(80% 90% at 50% 0%,rgba(45,140,255,.25),transparent 70%);border-radius:14px;margin-top:10px;text-align:center;align-items:center}
+.mw-hero b{font-size:20px}.mw-hero small{font-size:12px;color:var(--muted)}
+.mw-hero em{font-style:normal;font-size:12px;font-weight:700;background:var(--blue);color:#fff;padding:6px 16px;border-radius:99px;margin-top:6px}
+.mw-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.mw-cards span{height:58px;border-radius:12px;background:var(--surface-2)}
+.mw-wa{position:absolute;bottom:14px;inset-inline-start:14px;width:32px;height:32px;border-radius:50%;background:#25D366;display:grid;place-items:center;box-shadow:0 4px 14px rgba(37,211,102,.5)}
+.mc-tabs{display:flex;gap:6px;margin-bottom:10px;direction:ltr}
+.mc-tabs span{font-size:11px;padding:5px 10px;border-radius:99px;background:var(--surface-2);color:var(--muted)}
+.mc-tabs .on{background:var(--blue);color:#fff}
+.mc-row{display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;background:var(--surface-2);margin-top:8px;font-size:13px}
+.mc-row i{width:28px;height:28px;border-radius:50%;flex:none}
+.mc-row i.g{background:#25D366}.mc-row i.b{background:#1877F2}.mc-row i.p{background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af)}
+.mc-row b{flex:1;font-weight:600}
+.st{font-style:normal;font-size:11px;font-weight:700;padding:4px 10px;border-radius:99px}
+.st.new{background:rgba(45,140,255,.18);color:#6db3ff}.st.mt{background:rgba(255,190,60,.16);color:#ffc555}.st.won{background:rgba(37,211,102,.16);color:#4be08a}
+.mock-app{display:grid;place-items:center;padding:20px;background:radial-gradient(70% 70% at 50% 40%,rgba(45,140,255,.2),transparent 70%),var(--surface)}
+.ma-phone{width:180px;height:300px;border-radius:30px;border:6px solid #1c1d24;background:#0e1016;position:relative;padding:28px 10px 10px}
+.ma-notch{position:absolute;top:6px;left:50%;transform:translateX(-50%);width:60px;height:14px;border-radius:99px;background:#1c1d24}
+.ma-note{background:rgba(255,255,255,.1);backdrop-filter:blur(8px);border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;font-size:11px}
+.ma-note b{font-size:10px;color:var(--muted);direction:ltr;text-align:start}
+.ma-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.ma-grid span{height:70px;border-radius:12px;background:var(--surface-2)}
+.ma-grid span:first-child{background:linear-gradient(135deg,var(--blue),#6db3ff)}
+/* ===== popup v3: picture on top, animated ===== */
+.svc-box{padding:0!important;overflow-x:hidden}
+.svc-x{z-index:3;background:rgba(0,0,0,.45);backdrop-filter:blur(6px)}
+.svc-hero{position:relative;height:300px;display:grid;place-items:center;overflow:hidden;border-radius:22px 22px 0 0;padding:20px}
+.svc-hero::before{content:"";position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent,var(--hc) 20%,transparent 40%,var(--hc2) 60%,transparent 80%);opacity:.35;filter:blur(40px);animation:hspin 14s linear infinite}
+.svc-hero::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.12) 1px,transparent 1px);background-size:22px 22px;mask-image:linear-gradient(#000,transparent 85%)}
+@keyframes hspin{to{transform:rotate(1turn)}}
+.svc-hero>*{position:relative;z-index:1}
+.hero-web{--hc:#2d8cff;--hc2:#7b5cff;background:#081226}
+.hero-crm{--hc:#8b5cff;--hc2:#2d8cff;background:#120a26}
+.hero-app{--hc:#ff6a3d;--hc2:#ff3d9a;background:#200b14}
+.hero-wa{--hc:#25D366;--hc2:#2d8cff;background:#06180f}
+.svc-txt{padding:26px 20px 22px}
+@media (min-width:700px){.svc-hero{height:360px}.svc-txt{padding:32px 40px 36px}}
+.svc-hero .mock,.svc-hero .wa-chat{max-width:400px;width:100%;box-shadow:0 30px 60px rgba(0,0,0,.55);background:rgba(14,16,22,.92);backdrop-filter:blur(10px)}
+.svc-hero .wa-chat{padding:12px;gap:6px}
+.svc-hero .bub{font-size:13px;padding:7px 11px}
+.svc-hero .wa-chat-f{display:none}
+.svc-hero .mock-app{background:none;border:0;box-shadow:none;backdrop-filter:none}
+.wa-list.svc-pts{display:grid;gap:10px;margin-top:20px}
+@media (min-width:700px){.wa-list.svc-pts{grid-template-columns:1fr 1fr}}
+.wa-list.svc-pts li{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 14px;padding-inline-start:42px;font-size:15px}
+.wa-list.svc-pts li::before{top:16px;inset-inline-start:14px}
+.svc-box .wa-steps{grid-template-columns:1fr}
+@media (min-width:700px){.svc-box .wa-steps{grid-template-columns:repeat(3,1fr)}}
+/* animations on open */
+.play .svc-hero>*{animation:popin .6s cubic-bezier(.2,.8,.2,1) both}
+.play .svc-txt>*{animation:upin .5s ease both}
+.play .svc-txt>*:nth-child(2){animation-delay:.05s}.play .svc-txt>*:nth-child(3){animation-delay:.1s}.play .svc-txt>*:nth-child(4){animation-delay:.15s}.play .svc-txt>*:nth-child(5){animation-delay:.2s}
+.play .wa-list li{animation:upin .45s ease both}
+.play .wa-list li:nth-child(1){animation-delay:.2s}.play .wa-list li:nth-child(2){animation-delay:.27s}.play .wa-list li:nth-child(3){animation-delay:.34s}.play .wa-list li:nth-child(4){animation-delay:.41s}.play .wa-list li:nth-child(5){animation-delay:.48s}
+@keyframes popin{from{opacity:0;transform:translateY(30px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes upin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes fadeout{to{opacity:0;height:0;padding:0;margin:0}}
+/* whatsapp: messages arrive one by one */
+.play .hero-wa .bub{animation:fadein .4s ease both}
+.play .hero-wa .bub:nth-of-type(1){animation-delay:.5s}
+.play .hero-wa .bub.typing{animation:fadein .3s ease 1s both,fadeout .2s ease 1.9s forwards}
+.play .hero-wa .bub:nth-of-type(3){animation-delay:2s}
+.play .hero-wa .bub:nth-of-type(4){animation-delay:3s}
+.play .hero-wa .bub:nth-of-type(5){animation-delay:4s}
+.bub.typing{display:flex;gap:4px;background:#0B5D3B;align-self:flex-end;padding:10px 12px;overflow:hidden}
+.bub.typing i{width:6px;height:6px;border-radius:50%;background:#fff;opacity:.5;animation:dot 1s infinite}
+.bub.typing i:nth-child(2){animation-delay:.15s}.bub.typing i:nth-child(3){animation-delay:.3s}
+@keyframes dot{50%{opacity:1;transform:translateY(-3px)}}
+/* crm: leads slide in, status pops */
+.play .mc-row{animation:slidein .45s ease both}
+.play .mc-row:nth-of-type(2){animation-delay:.5s}.play .mc-row:nth-of-type(3){animation-delay:.9s}.play .mc-row:nth-of-type(4){animation-delay:1.3s}
+.play .mc-row .st{animation:popin .4s ease both;animation-delay:inherit}
+@keyframes slidein{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+.mc-row{position:relative}
+.play .mc-row:nth-of-type(4) .st{animation:won .5s ease 2s both}
+@keyframes won{0%{transform:scale(1)}50%{transform:scale(1.25);box-shadow:0 0 18px #25D366}100%{transform:scale(1)}}
+/* web: page builds */
+.mw-cards span{background:linear-gradient(90deg,var(--surface-2) 25%,rgba(255,255,255,.08) 50%,var(--surface-2) 75%);background-size:200% 100%;animation:shim 1.6s linear infinite}
+@keyframes shim{to{background-position:-200% 0}}
+.play .mw-hero>*{animation:upin .5s ease both}
+.play .mw-hero b{animation-delay:.5s}.play .mw-hero small{animation-delay:.7s}.play .mw-hero em{animation-delay:.9s}
+.play .mw-wa{animation:popin .5s ease 1.3s both,pulse 2s ease 2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(37,211,102,0)}0%{box-shadow:0 0 0 0 rgba(37,211,102,.6)}}
+/* app: phone floats, notification drops */
+.ma-phone{box-shadow:0 30px 60px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.06);animation:float 4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+.play .ma-note{animation:drop .6s cubic-bezier(.2,1.4,.4,1) 1s both}
+@keyframes drop{from{opacity:0;transform:translateY(-40px)}to{opacity:1;transform:none}}
+.play .ma-grid span{animation:popin .4s ease both}
+.play .ma-grid span:nth-child(1){animation-delay:.4s}.play .ma-grid span:nth-child(2){animation-delay:.5s}.play .ma-grid span:nth-child(3){animation-delay:.6s}.play .ma-grid span:nth-child(4){animation-delay:.7s}
+@media (prefers-reduced-motion:reduce){.svc-modal *{animation:none!important}}
+.svc-box .wa-steps li span{width:28px;height:28px}
+.svc-txt .svc-cta{margin-top:22px}
