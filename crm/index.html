@@ -149,7 +149,16 @@ textarea.cell{overflow:hidden;white-space:pre-wrap;overflow-wrap:break-word;line
 .fu-wrap{display:flex;flex-direction:column;gap:2px}
 .fu-tm{position:relative;display:inline-flex;align-self:flex-start;margin:0 10px 6px;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:700;color:var(--mut);background:var(--line);cursor:pointer}
 .fu-tm.set{color:var(--blue2);background:rgba(45,140,255,.15)}
-.fu-tin{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;color-scheme:dark;border:0;padding:0}
+button.fu-tm{border:0;font-family:inherit}
+.tp{position:fixed;z-index:300;width:264px;background:#15161c;border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:0 18px 40px rgba(0,0,0,.6)}
+.tp.hide{display:none}
+.tp-l{font-size:11px;font-weight:700;color:var(--mut);margin:2px 2px 6px;text-transform:uppercase;letter-spacing:.04em}
+.tp-g{display:grid;gap:6px;margin-bottom:10px}
+.tp-g.h{grid-template-columns:repeat(6,1fr)}.tp-g.m{grid-template-columns:repeat(6,1fr)}.tp-g.ap{grid-template-columns:1fr 1fr}
+.tp-g button{height:36px;border-radius:10px;background:var(--line);color:var(--ink);font-weight:700;font-size:14px;border:0}
+.tp-g button:hover{background:#2a2f3a}.tp-g button.on{background:#2D8CFF;color:#fff}
+.tp-f{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:10px}
+.tp-f button{background:none;border:0;color:var(--mut);font-weight:700;font-size:13px;padding:6px 4px}.tp-f .ok{color:#fff;background:#2D8CFF;border-radius:10px;padding:6px 16px}
 .fu{position:relative;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;font-weight:700;cursor:pointer;border-radius:8px}
 .fu:hover{background:var(--line)}
 .fu-t{pointer-events:none}
@@ -594,20 +603,56 @@ var CALL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
   function isoDay(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
   function todayISO() { return isoDay(new Date()); }
   function addDays(n) { var d = new Date(); d.setDate(d.getDate() + n); return isoDay(d); }
-  function fuLabel(v) {
+  function fuLabel(v, past) {
     if (!v) return { t: "\u2014", c: "" };
     var t = todayISO(), d = new Date(v + "T00:00:00"), nice = d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
-    if (v < t) return { t: "Overdue", c: "fu-over" };
+    if (v < t) return { t: past ? nice : "Overdue", c: "fu-over" };
     if (v === t) return { t: "Today", c: "fu-today" };
     if (v === addDays(1)) return { t: "Tomorrow", c: "" };
     return { t: nice, c: "" };
   }
   function fuCell(r, df, tf) {
     df = df || "follow_up"; tf = tf || "follow_time";
-    var L = fuLabel(r[df]);
-    var tm = r[df] ? '<label class="fu-tm' + (r[tf] ? " set" : "") + '"><span>' + (r[tf] ? fmtTime(r[tf]) : "+ time") + '</span><input type="time" class="fu-tin" data-c="' + tf + '" value="' + (r[tf] || "") + '" aria-label="Time"></label>' : "";
+    var L = fuLabel(r[df], df === "meeting_date");
+    var tm = r[df] ? '<button type="button" class="fu-tm' + (r[tf] ? " set" : "") + '" data-tp="' + tf + '" data-id="' + r.id + '" data-v="' + (r[tf] || "") + '">' + (r[tf] ? fmtTime(r[tf]) : "+ time") + "</button>" : "";
     return '<td><div class="fu-wrap"><div class="fu ' + L.c + '"><span class="fu-t">' + L.t + '</span><input type="date" class="fu-in" data-c="' + df + '" value="' + (r[df] || "") + '" aria-label="Date">' + (r[df] ? '<button class="fu-x" data-fux="' + df + '" title="Clear">\u00d7</button>' : "") + "</div>" + tm + "</div></td>";
   }
+  /* ---------- time picker: hour, minutes (every 10), AM/PM. Saves after each tap once all three are chosen ---------- */
+  var tpEl = document.createElement("div"); tpEl.id = "tp"; tpEl.className = "tp hide"; document.body.appendChild(tpEl);
+  var tpS = null;
+  function openTP(btn) {
+    var v = btn.dataset.v, h = null, m = null, ap = null;
+    if (v) { var p = v.split(":"), hh = +p[0]; m = p[1]; ap = hh < 12 ? "AM" : "PM"; h = hh % 12 || 12; }
+    tpS = { id: +btn.dataset.id, f: btn.dataset.tp, h: h, m: m, ap: ap, btn: btn, changed: false };
+    drawTP();
+    tpEl.classList.remove("hide");
+    var rc = btn.getBoundingClientRect(), w = tpEl.offsetWidth, hgt = tpEl.offsetHeight;
+    tpEl.style.left = Math.max(8, Math.min(innerWidth - w - 8, rc.left)) + "px";
+    tpEl.style.top = (rc.bottom + 6 + hgt > innerHeight ? Math.max(8, rc.top - 6 - hgt) : rc.bottom + 6) + "px";
+  }
+  function drawTP() {
+    var H = "", M = "";
+    for (var i = 1; i <= 12; i++) H += '<button data-h="' + i + '"' + (tpS.h === i ? ' class="on"' : "") + ">" + i + "</button>";
+    ["00", "10", "20", "30", "40", "50"].forEach(function (x) { M += '<button data-m="' + x + '"' + (tpS.m === x ? ' class="on"' : "") + ">:" + x + "</button>"; });
+    tpEl.innerHTML = '<div class="tp-l">Hour</div><div class="tp-g h">' + H + '</div><div class="tp-l">Minutes</div><div class="tp-g m">' + M + '</div><div class="tp-g ap"><button data-ap="AM"' + (tpS.ap === "AM" ? ' class="on"' : "") + '>AM</button><button data-ap="PM"' + (tpS.ap === "PM" ? ' class="on"' : "") + '>PM</button></div><div class="tp-f"><button data-tpclear>Remove time</button><button data-tpdone class="ok">Done</button></div>';
+  }
+  async function closeTP() {
+    if (!tpS) return; tpEl.classList.add("hide"); var ch = tpS.changed; tpS = null; if (ch) renderSheet();
+  }
+  tpEl.addEventListener("click", async function (e) {
+    e.stopPropagation(); if (!tpS) return;
+    var b = e.target.closest("button"); if (!b) return;
+    if (b.hasAttribute("data-tpdone")) return closeTP();
+    if (b.hasAttribute("data-tpclear")) { var pc = {}; pc[tpS.f] = null; if (await patchRow(tpS.id, pc)) { tpS.changed = true; toast("Time removed"); } return closeTP(); }
+    if (b.dataset.h) tpS.h = +b.dataset.h; if (b.dataset.m) tpS.m = b.dataset.m; if (b.dataset.ap) tpS.ap = b.dataset.ap;
+    drawTP();
+    if (tpS.h && tpS.m && tpS.ap) {
+      var hh = tpS.h % 12 + (tpS.ap === "PM" ? 12 : 0), val = ("0" + hh).slice(-2) + ":" + tpS.m, pt = {}; pt[tpS.f] = val;
+      if (await patchRow(tpS.id, pt)) { tpS.changed = true; tpS.btn.textContent = fmtTime(val); tpS.btn.classList.add("set"); tpS.btn.dataset.v = val; toast("Time: " + fmtTime(val)); }
+    }
+  });
+  document.addEventListener("click", function (e) { if (tpS && !e.target.closest("#tp") && !e.target.closest("[data-tp]")) closeTP(); });
+  addEventListener("keydown", function (e) { if (e.key === "Escape") closeTP(); });
   function fmtTime(t) { var p = String(t).split(":"), h = +p[0], m = p[1]; return (h % 12 || 12) + ":" + m + (h < 12 ? " AM" : " PM"); }
   function digits(p) { var d = String(p || "").replace(/\D/g, ""); return d.length >= 7 ? d.slice(-9) : ""; }
   function findDup(phone, selfId) {
@@ -719,7 +764,8 @@ var CALL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
   $("#sheetBody").addEventListener("click", async function (e) {
     var x = e.target.closest("[data-fux]");
     if (x) { e.preventDefault(); e.stopPropagation(); var id = +x.closest("tr").dataset.id; var dfx = x.dataset.fux || "follow_up", patch = {}; patch[dfx] = null; patch[dfx === "meeting_date" ? "meeting_time" : "follow_time"] = null; if (await patchRow(id, patch)) { toast("Cleared"); renderSheet(); } return; }
-    var fi = e.target.closest(".fu-in, .fu-tin"); if (fi && fi.showPicker) { try { fi.showPicker(); } catch (err) {} }
+    var tpb = e.target.closest("[data-tp]"); if (tpb) { e.preventDefault(); e.stopPropagation(); openTP(tpb); return; }
+    var fi = e.target.closest(".fu-in"); if (fi && fi.showPicker) { try { fi.showPicker(); } catch (err) {} }
   }, true);
   $("#sheetBody").addEventListener("change", async function (e) {
     var c = e.target, id = +(c.closest("tr") || {}).dataset.id;
