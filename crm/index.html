@@ -130,6 +130,7 @@ tr:last-child td{border-bottom:0}
 .cell:focus{background:rgba(45,140,255,.08);box-shadow:inset 0 0 0 2px var(--blue)}
 textarea.cell{overflow:hidden;white-space:pre-wrap;overflow-wrap:break-word;line-height:1.45;height:44px}
 .sheet .h-business{width:16%}.sheet .h-contact_person{width:11%}.sheet .h-phone{width:15%}.sheet .h-notes{width:28%}.sheet .h-follow_up{width:135px}.sheet .h-meeting_at{width:12%}.sheet .h-project{width:14%}.sheet .h-deal_value{width:110px}.sheet .h-biz_kind{width:15%}.sheet .h-src_page{width:90px}.sheet td{vertical-align:top}.sheet td.acts,.sheet td.rn{vertical-align:middle}
+.mvwrap{position:relative;display:inline-block}.pickmenu{position:fixed;z-index:200;min-width:170px;background:#15161c;border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 18px 40px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:2px}.pickmenu.hide{display:none}.pickmenu button{text-align:start;padding:9px 12px;border-radius:8px;font-size:14px;font-weight:600;color:var(--ink);background:transparent}.pickmenu button:hover{background:var(--line)}
 .testchip{border-style:dashed}.mv.ok{background:rgba(37,211,102,.15);color:#4be08a}.pg{color:var(--mut);font-weight:700;white-space:nowrap;padding:12px 10px!important}
 .dd{position:relative;display:inline-block}
 .ddbtn .car{font-size:11px;margin-inline-start:6px;opacity:.7}.ddsub{font-weight:800}
@@ -644,7 +645,7 @@ var CALL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
       }).join("");
       var acts = '<td class="acts"><button class="flame' + (r.is_hot ? " on" : "") + '" data-hot="' + r.id + '" title="Hot lead">' + FLAME + "</button> " +
         (r.phone ? '<a class="call" href="' + telLink(r.phone) + '" title="Call">' + CALL + '</a> <a class="wa" href="' + waLink(r.phone) + '" target="_blank" rel="noopener" title="WhatsApp">' + WA + "</a> " : "") +
-        (r.stage === "test" ? '<button class="mv ok" data-move="lead" data-id="' + r.id + '" title="Looks right: move to its leads list">\u2713 Move to leads</button>'
+        (r.stage === "test" ? '<span class="mvwrap"><button class="mv ok" data-pick="' + r.id + '" title="Move to a leads list">\u2713 Move to leads \u25be</button><span class="pickmenu hide"><button data-to="car" data-id="' + r.id + '">Car leads</button><button data-to="realestate" data-id="' + r.id + '">Real estate leads</button></span></span>'
           : r.stage === "meeting" ? '<button class="mv" data-move="client" data-id="' + r.id + '" title="Won: move to live clients">\u2192 Client</button> <button class="mv" data-move="lead" data-id="' + r.id + '" title="Back to leads">\u2190 Leads</button>'
           : r.stage === "client" ? '<button class="mv" data-move="meeting" data-id="' + r.id + '" title="Back to meeting plans">\u2190 Meeting</button>'
           : '<button class="mv" data-move="meeting" data-id="' + r.id + '" title="Move to meeting plans">\u2192 Meeting</button>') +
@@ -655,6 +656,7 @@ var CALL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
   }
   function fit(t) { t.style.height = "auto"; t.style.height = Math.max(44, t.scrollHeight) + "px"; }
   function fitAll() { document.querySelectorAll("#sheetBody textarea.cell").forEach(fit); }
+  addEventListener("scroll", function () { document.querySelectorAll(".pickmenu").forEach(function (x) { x.classList.add("hide"); }); }, true);
   window.addEventListener("resize", function () { clearTimeout(fitAll.t); fitAll.t = setTimeout(fitAll, 150); });
   async function patchRow(id, patch) {
     var res = await sb.from("crm_contacts").update(patch).eq("id", id);
@@ -692,6 +694,10 @@ var CALL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
   $("#sheetBody").addEventListener("click", async function (e) {
     var h = e.target.closest("[data-hot]");
     if (h) { var id = +h.dataset.hot, r = rows.find(function (x) { return x.id === id; }); if (await patchRow(id, { is_hot: !r.is_hot })) { toast(r.is_hot ? "Marked hot" : "Not hot anymore"); renderSheet(); } return; }
+    var pk = e.target.closest("[data-pick]");
+    if (pk) { var menu = pk.nextElementSibling, was = menu.classList.contains("hide"); document.querySelectorAll(".pickmenu").forEach(function (x) { x.classList.add("hide"); }); if (was) { menu.classList.remove("hide"); var rc = pk.getBoundingClientRect(), mh = menu.offsetHeight, mw = menu.offsetWidth; menu.style.left = Math.max(8, rc.right - mw) + "px"; menu.style.top = (rc.bottom + 6 + mh > innerHeight ? rc.top - 6 - mh : rc.bottom + 6) + "px"; } return; }
+    var to = e.target.closest("[data-to]");
+    if (to) { if (await patchRow(+to.dataset.id, { stage: "lead", category: to.dataset.to })) { toast("Moved to " + (to.dataset.to === "car" ? "Car leads" : "Real estate leads")); renderSheet(); } return; }
     var m = e.target.closest("[data-move]");
     if (m) { if (await patchRow(+m.dataset.id, { stage: m.dataset.move })) { toast({ meeting: "Moved to Meeting plans", lead: "Moved to Leads", client: "Moved to Live clients" }[m.dataset.move]); renderSheet(); } return; }
     var d = e.target.closest("[data-del]"); if (!d || !confirm("Delete this row?")) return;
@@ -726,7 +732,7 @@ var CALL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
     else c.classList.add("on");
     renderSheet();
   });
-  document.addEventListener("click", function (e) { if (!e.target.closest(".dd")) closeDD(); });
+  document.addEventListener("click", function (e) { if (!e.target.closest(".dd")) closeDD(); if (!e.target.closest(".mvwrap")) document.querySelectorAll(".pickmenu").forEach(function (x) { x.classList.add("hide"); }); });
   function isH() { return cat === "hot_car" || cat === "hot_re"; }
   function isM() { return cat === "meeting_car" || cat === "meeting_re"; }
   function mcat() { return cat === "meeting_re" ? "realestate" : "car"; }
