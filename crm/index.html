@@ -133,6 +133,21 @@ textarea.cell{overflow:hidden;white-space:pre-wrap;overflow-wrap:break-word;line
 .mvwrap{position:relative;display:inline-block}.pickmenu{position:fixed;z-index:200;min-width:170px;background:#15161c;border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 18px 40px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:2px}.pickmenu.hide{display:none}.pickmenu button{text-align:start;padding:9px 12px;border-radius:8px;font-size:14px;font-weight:600;color:var(--ink);background:transparent}.pickmenu button:hover{background:var(--line)}
 .fusort{background:none;border:0;color:inherit;font:inherit;font-weight:inherit;cursor:pointer;padding:0;white-space:nowrap}.fusort.on{color:var(--blue2)}
 .sec-row td{background:var(--s2);padding:14px 16px!important;border-top:1px solid var(--line)}.sec-t{font-weight:800;font-size:15px}.sec-n{margin-inline-start:8px;font-size:12px;font-weight:800;background:var(--line);color:var(--ink);border-radius:99px;padding:2px 8px}.sec-e{margin-inline-start:12px;color:var(--mut);font-size:13px}
+@media (max-width:760px){
+  .sheet{min-width:0!important;table-layout:auto}
+  .sheet thead{display:none}
+  .sheet,.sheet tbody{display:block;width:100%}
+  .sheet tr[data-id]{display:block;border:1px solid var(--line);border-radius:14px;margin:10px;padding:6px 4px;background:var(--s)}
+  .sheet tr[data-id] td{display:flex;align-items:flex-start;gap:8px;border:0!important;padding:4px 10px!important;width:auto!important}
+  .sheet tr[data-id] td[data-l]::before{content:attr(data-l);flex:none;width:84px;font-size:12px;font-weight:700;color:var(--mut);padding-top:10px}
+  .sheet tr[data-id] .cell{min-height:36px!important;padding:8px 6px!important}
+  .sheet tr[data-id] td.rn{display:none}
+  .sheet tr[data-id] td > *:not(.fu-wrap){flex:1;min-width:0}
+  .sheet tr[data-id] td .fu-wrap{flex:1}
+  .sheet tr[data-id] td.acts{justify-content:flex-start;flex-wrap:wrap;padding-top:8px!important;white-space:normal}
+  .sheet .sec-row,.sheet .sec-row td,.sheet .more-row,.sheet .more-row td{display:block;width:auto}
+  .sheet td.empty{display:block}
+}
 .testchip{border-style:dashed}.mv.ok{background:rgba(37,211,102,.15);color:#4be08a}.pg{color:var(--mut);font-weight:700;white-space:nowrap;padding:12px 10px!important}
 .dd{position:relative;display:inline-block}
 .ddbtn .car{font-size:11px;margin-inline-start:6px;opacity:.7}.ddsub{font-weight:800}
@@ -698,15 +713,16 @@ var CALL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
       $("#sheetBody").innerHTML = '<tr><td colspan="' + span + '" class="empty">' + msg + "</td></tr>"; return;
     }
     var rowHTML = function (r, n) {
-      var sel = '<td><select class="cell sel" data-c="category"><option value=""' + (!r.category ? " selected" : "") + ">\u2014</option>" + Object.keys(CAT).map(function (k) { return '<option value="' + k + '"' + (r.category === k ? " selected" : "") + ">" + CAT[k] + "</option>"; }).join("") + "</select></td>";
-      var cells = C.map(function (c) {
+      var sel = '<td data-l="Type"><select class="cell sel" data-c="category"><option value=""' + (!r.category ? " selected" : "") + ">\u2014</option>" + Object.keys(CAT).map(function (k) { return '<option value="' + k + '"' + (r.category === k ? " selected" : "") + ">" + CAT[k] + "</option>"; }).join("") + "</select></td>";
+      var cells = C.map(function (c) { return cellOf(c).replace("<td", '<td data-l="' + LABEL[c] + '"'); }).join("");
+      function cellOf(c) {
         if (c === "follow_up") return fuCell(r);
         if (c === "meeting_date") return fuCell(r, "meeting_date", "meeting_time");
         if (c === "src_page") return '<td class="pg">' + (r.src_page ? "p. " + r.src_page : "") + "</td>";
         if (c === "deal_value") return '<td><input class="cell" data-c="deal_value" type="number" min="0" step="1" inputmode="numeric" value="' + (r.deal_value == null ? "" : Math.round(r.deal_value)) + '" placeholder="0"></td>';
         var ta = true;
         return "<td><" + (ta ? "textarea" : "input") + ' class="cell" data-c="' + c + '" dir="auto"' + (c === "phone" ? ' inputmode="tel"' : "") + (c === "meeting_at" ? ' placeholder="e.g. Sunday 3pm"' : "") + (ta ? ' rows="1">' + esc(r[c]) + "</textarea>" : ' value="' + esc(r[c]) + '">') + "</td>";
-      }).join("");
+      }
       var acts = '<td class="acts"><button class="flame' + (r.is_hot ? " on" : "") + '" data-hot="' + r.id + '" title="Hot lead">' + FLAME + "</button> " +
         (r.phone ? '<a class="call" href="' + telLink(r.phone) + '" title="Call">' + CALL + '</a> <a class="wa" href="' + waLink(r.phone) + '" target="_blank" rel="noopener" title="WhatsApp">' + WA + "</a> " : "") +
         (r.stage === "test" ? '<span class="mvwrap"><button class="mv ok" data-pick="' + r.id + '" title="Move to a leads list">\u2713 Move to leads \u25be</button><span class="pickmenu hide"><button data-to="car" data-id="' + r.id + '">Car leads</button><button data-to="realestate" data-id="' + r.id + '">Real estate leads</button><button data-to="clinic" data-id="' + r.id + '">Clinic leads</button><button data-to="beauty" data-id="' + r.id + '">Barbers / beauty leads</button><button data-to="other" data-id="' + r.id + '">Other leads</button></span></span>'
