@@ -65,10 +65,10 @@
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     var cv = document.createElement("canvas"); cv.className = "xm-snow"; document.body.appendChild(cv);
     var ctx = cv.getContext("2d"), W, H, dpr = Math.min(2, window.devicePixelRatio || 1), F = [];
-    var N = isCRM ? 26 : (window.innerWidth < 700 ? 32 : 55);
+    var N = isCRM ? (window.innerWidth < 700 ? 90 : 160) : (window.innerWidth < 700 ? 32 : 55);
     function size() { W = window.innerWidth; H = window.innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
     size(); window.addEventListener("resize", size);
-    for (var i = 0; i < N; i++) F.push({ x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 2.2, s: 0.3 + Math.random() * 0.8, d: Math.random() * 6.28, a: 0.35 + Math.random() * 0.5 });
+    for (var i = 0; i < N; i++) F.push({ x: Math.random() * W, y: Math.random() * H, r: 1.2 + Math.random() * 2.6, s: 0.3 + Math.random() * 0.8, d: Math.random() * 6.28, a: 0.35 + Math.random() * 0.5 });
     var last = 0;
     function tick(t) {
       requestAnimationFrame(tick);
