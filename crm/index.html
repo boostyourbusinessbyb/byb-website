@@ -146,6 +146,10 @@ textarea.cell{overflow:hidden;white-space:pre-wrap;overflow-wrap:break-word;line
 .bell{display:inline-flex;align-items:center;gap:7px}
 .bell.on{color:var(--good);border-color:rgba(48,209,88,.4)}
 .cell.dup{box-shadow:inset 0 0 0 2px var(--bad)!important}
+.fu-wrap{display:flex;flex-direction:column;gap:2px}
+.fu-tm{position:relative;display:inline-flex;align-self:flex-start;margin:0 10px 6px;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:700;color:var(--mut);background:var(--line);cursor:pointer}
+.fu-tm.set{color:var(--blue2);background:rgba(45,140,255,.15)}
+.fu-tin{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;color-scheme:dark;border:0;padding:0}
 .fu{position:relative;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;font-weight:700;cursor:pointer;border-radius:8px}
 .fu:hover{background:var(--line)}
 .fu-t{pointer-events:none}
@@ -577,7 +581,7 @@ var CALL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
   var rows = [], sheetLoaded = false, cat = "all";
   var CAT = { car: "Car", realestate: "Real estate", clinic: "Clinic", beauty: "Barber / beauty", other: "Others" };
   var SUF = { car: "car", re: "realestate", clinic: "clinic", beauty: "beauty", other: "other" };
-  var FIELDS = "id,business,contact_person,phone,notes,category,is_hot,stage,meeting_at,follow_up,project,deal_value,biz_kind,src_page";
+  var FIELDS = "id,business,contact_person,phone,notes,category,is_hot,stage,meeting_at,follow_up,follow_time,project,deal_value,biz_kind,src_page";
   var FLAME = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2s5 4.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 1-3.5S9 11 11 11c0-4 1-9 1-9z"/></svg>';
   async function loadSheet() {
     if (sheetLoaded) return renderSheet();
@@ -600,8 +604,10 @@ var CALL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
   }
   function fuCell(r) {
     var L = fuLabel(r.follow_up);
-    return '<td><div class="fu ' + L.c + '"><span class="fu-t">' + L.t + '</span><input type="date" class="fu-in" data-c="follow_up" value="' + (r.follow_up || "") + '" aria-label="Next call date">' + (r.follow_up ? '<button class="fu-x" data-fux title="Clear">\u00d7</button>' : "") + "</div></td>";
+    var tm = r.follow_up ? '<label class="fu-tm' + (r.follow_time ? " set" : "") + '"><span>' + (r.follow_time ? fmtTime(r.follow_time) : "+ time") + '</span><input type="time" class="fu-tin" data-c="follow_time" value="' + (r.follow_time || "") + '" aria-label="Next call time"></label>' : "";
+    return '<td><div class="fu-wrap"><div class="fu ' + L.c + '"><span class="fu-t">' + L.t + '</span><input type="date" class="fu-in" data-c="follow_up" value="' + (r.follow_up || "") + '" aria-label="Next call date">' + (r.follow_up ? '<button class="fu-x" data-fux title="Clear">\u00d7</button>' : "") + "</div>" + tm + "</div></td>";
   }
+  function fmtTime(t) { var p = String(t).split(":"), h = +p[0], m = p[1]; return (h % 12 || 12) + ":" + m + (h < 12 ? " AM" : " PM"); }
   function digits(p) { var d = String(p || "").replace(/\D/g, ""); return d.length >= 7 ? d.slice(-9) : ""; }
   function findDup(phone, selfId) {
     var k = digits(phone); if (!k) return null;
@@ -628,7 +634,7 @@ var CALL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
     var due = rows.filter(function (r) { return r.stage !== "client" && r.follow_up && r.follow_up <= todayISO(); }).length;
     $("#todayBadge").textContent = due; $("#todayBadge").classList.toggle("hide", !due);
     var pool = rows.filter(inView);
-    if (cat === "today" || (fuSort && C.indexOf("follow_up") > -1)) pool.sort(function (a, b) { var x = a.follow_up || "9999", y = b.follow_up || "9999"; return x < y ? -1 : x > y ? 1 : 0; });
+    if (cat === "today" || (fuSort && C.indexOf("follow_up") > -1)) pool.sort(function (a, b) { var x = (a.follow_up || "9999") + (a.follow_time || "99:99"), y = (b.follow_up || "9999") + (b.follow_time || "99:99"); return x < y ? -1 : x > y ? 1 : 0; });
     var list = pool.filter(function (r) { return !q || C.map(function (c) { return r[c] || ""; }).join(" ").toLowerCase().indexOf(q) > -1; });
     $("#scount").textContent = list.length + " of " + pool.length;
     var span = C.length + 3;
@@ -709,14 +715,19 @@ var CALL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
   });
   $("#sheetBody").addEventListener("click", async function (e) {
     var x = e.target.closest("[data-fux]");
-    if (x) { e.preventDefault(); e.stopPropagation(); var id = +x.closest("tr").dataset.id; if (await patchRow(id, { follow_up: null })) { toast("Cleared"); renderSheet(); } return; }
-    var fi = e.target.closest(".fu-in"); if (fi && fi.showPicker) { try { fi.showPicker(); } catch (err) {} }
+    if (x) { e.preventDefault(); e.stopPropagation(); var id = +x.closest("tr").dataset.id; if (await patchRow(id, { follow_up: null, follow_time: null })) { toast("Cleared"); renderSheet(); } return; }
+    var fi = e.target.closest(".fu-in, .fu-tin"); if (fi && fi.showPicker) { try { fi.showPicker(); } catch (err) {} }
   }, true);
   $("#sheetBody").addEventListener("change", async function (e) {
     var c = e.target, id = +(c.closest("tr") || {}).dataset.id;
     if (c.dataset.c === "follow_up") {
       var v = c.value || null;
-      if (await patchRow(id, { follow_up: v })) { toast(v ? "Next call: " + fuLabel(v).t : "Cleared"); renderSheet(); }
+      if (await patchRow(id, v ? { follow_up: v } : { follow_up: null, follow_time: null })) { toast(v ? "Next call: " + fuLabel(v).t : "Cleared"); renderSheet(); }
+      return;
+    }
+    if (c.dataset.c === "follow_time") {
+      var tv = c.value || null;
+      if (await patchRow(id, { follow_time: tv })) { toast(tv ? "Call time: " + fmtTime(tv) : "Time cleared"); renderSheet(); }
       return;
     }
     if (c.dataset.c !== "category") return;
