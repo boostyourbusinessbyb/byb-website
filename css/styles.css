@@ -665,3 +665,4 @@ html:not([data-bg="glow"]) .bgfx u,html:not([data-bg="glow"]) .bgfx s{display:no
 .tq-k{font-size:12px;color:var(--muted)}.tq b{font-size:16px}
 @media (max-width:899px){.tcard{max-width:420px;width:100%;justify-self:center}}
 @media (min-width:900px){.tv{aspect-ratio:auto;flex:1;min-height:420px}}
+.progress{display:none!important}

@@ -421,20 +421,33 @@
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !m.hidden) close(); });
   })();
 
-  /* testimonial video: plays muted when visible, tap for sound */
+  /* testimonial video: plays with sound while on screen, stops when you scroll past */
   (function () {
     var v = document.getElementById("tvid"), b = document.getElementById("tsnd"); if (!v || !b) return;
-    var card = v.closest(".tcard");
+    var card = v.closest(".tcard"), wantSound = true, inView = false;
+    function show() { card.classList.toggle("sound", !v.muted); card.classList.toggle("muted-by-user", !wantSound); }
+    function start() {
+      v.muted = !wantSound;
+      var p = v.play();
+      if (p && p.catch) p.catch(function () { v.muted = true; show(); var q = v.play(); if (q && q.catch) q.catch(function () {}); });
+      show();
+    }
     if ("IntersectionObserver" in window) {
-      new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause(); }); }, { threshold: 0.4 }).observe(v);
+      new IntersectionObserver(function (es) { es.forEach(function (e) {
+        inView = e.isIntersecting;
+        if (inView) start(); else { v.pause(); v.muted = true; show(); }
+      }); }, { threshold: 0.5 }).observe(v);
     }
     function toggle() {
-      v.muted = !v.muted; if (!v.muted) { v.currentTime = 0; }
+      if (v.muted) { wantSound = true; v.muted = false; } else { wantSound = false; v.muted = true; }
       var p = v.play(); if (p && p.catch) p.catch(function () {});
-      card.classList.toggle("sound", !v.muted);
+      show();
     }
     b.addEventListener("click", function (e) { e.stopPropagation(); toggle(); });
     v.addEventListener("click", toggle);
+    ["pointerdown", "keydown", "touchstart"].forEach(function (ev) {
+      window.addEventListener(ev, function once() { if (inView && wantSound && v.muted) start(); }, { passive: true });
+    });
   })();
   applyLang(lang());
   splitWords();
