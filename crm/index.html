@@ -664,17 +664,25 @@ var CALL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
     ["00", "10", "20", "30", "40", "50"].forEach(function (x) { M += '<button data-m="' + x + '"' + (tpS.m === x ? ' class="on"' : "") + ">:" + x + "</button>"; });
     tpEl.innerHTML = '<div class="tp-l">Hour</div><div class="tp-g h">' + H + '</div><div class="tp-l">Minutes</div><div class="tp-g m">' + M + '</div><div class="tp-g ap"><button data-ap="AM"' + (tpS.ap === "AM" ? ' class="on"' : "") + '>AM</button><button data-ap="PM"' + (tpS.ap === "PM" ? ' class="on"' : "") + '>PM</button></div><div class="tp-f"><button data-tpclear>Remove time</button><button data-tpdone class="ok">Done</button></div>';
   }
+  function PH() { return window.matchMedia("(max-width:760px)").matches; }
+  function sure(msg) { return !PH() || confirm(msg); }
   async function closeTP() {
     if (!tpS) return; tpEl.classList.add("hide"); var ch = tpS.changed; tpS = null; if (ch) renderSheet();
   }
   tpEl.addEventListener("click", async function (e) {
     e.stopPropagation(); if (!tpS) return;
     var b = e.target.closest("button"); if (!b) return;
-    if (b.hasAttribute("data-tpdone")) return closeTP();
-    if (b.hasAttribute("data-tpclear")) { var pc = {}; pc[tpS.f] = null; if (await patchRow(tpS.id, pc)) { tpS.changed = true; toast("Time removed"); } return closeTP(); }
+    if (b.hasAttribute("data-tpdone")) {
+      if (PH() && tpS.h && tpS.m && tpS.ap) {
+        var hh2 = tpS.h % 12 + (tpS.ap === "PM" ? 12 : 0), v2 = ("0" + hh2).slice(-2) + ":" + tpS.m, p2 = {}; p2[tpS.f] = v2;
+        if (v2 !== (tpS.btn.dataset.v || "") && confirm("Set time to " + fmtTime(v2) + "?") && await patchRow(tpS.id, p2)) { tpS.changed = true; toast("Time: " + fmtTime(v2)); }
+      }
+      return closeTP();
+    }
+    if (b.hasAttribute("data-tpclear")) { if (!sure("Remove this time?")) return; var pc = {}; pc[tpS.f] = null; if (await patchRow(tpS.id, pc)) { tpS.changed = true; toast("Time removed"); } return closeTP(); }
     if (b.dataset.h) tpS.h = +b.dataset.h; if (b.dataset.m) tpS.m = b.dataset.m; if (b.dataset.ap) tpS.ap = b.dataset.ap;
     drawTP();
-    if (tpS.h && tpS.m && tpS.ap) {
+    if (!PH() && tpS.h && tpS.m && tpS.ap) {
       var hh = tpS.h % 12 + (tpS.ap === "PM" ? 12 : 0), val = ("0" + hh).slice(-2) + ":" + tpS.m, pt = {}; pt[tpS.f] = val;
       if (await patchRow(tpS.id, pt)) { tpS.changed = true; tpS.btn.textContent = fmtTime(val); tpS.btn.classList.add("set"); tpS.btn.dataset.v = val; toast("Time: " + fmtTime(val)); }
     }
@@ -804,12 +812,18 @@ var CALL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
   });
   $("#sheetBody").addEventListener("click", async function (e) {
     var x = e.target.closest("[data-fux]");
-    if (x) { e.preventDefault(); e.stopPropagation(); var id = +x.closest("tr").dataset.id; var dfx = x.dataset.fux || "follow_up", patch = {}; patch[dfx] = null; patch[dfx === "meeting_date" ? "meeting_time" : "follow_time"] = null; if (await patchRow(id, patch)) { toast("Cleared"); renderSheet(); } return; }
+    if (x) { e.preventDefault(); e.stopPropagation(); if (!sure(x.dataset.fux === "meeting_date" ? "Remove the meeting date?" : "Remove the next call date?")) return; var id = +x.closest("tr").dataset.id; var dfx = x.dataset.fux || "follow_up", patch = {}; patch[dfx] = null; patch[dfx === "meeting_date" ? "meeting_time" : "follow_time"] = null; if (await patchRow(id, patch)) { toast("Cleared"); renderSheet(); } return; }
     var tpb = e.target.closest("[data-tp]"); if (tpb) { e.preventDefault(); e.stopPropagation(); openTP(tpb); return; }
     var fi = e.target.closest(".fu-in"); if (fi && fi.showPicker) { try { fi.showPicker(); } catch (err) {} }
   }, true);
   $("#sheetBody").addEventListener("change", async function (e) {
     var c = e.target, id = +(c.closest("tr") || {}).dataset.id;
+    if (PH() && ["follow_up", "meeting_date", "category"].indexOf(c.dataset.c) > -1) {
+      var or = rows.find(function (x) { return x.id === id; }) || {};
+      var nv = c.dataset.c === "category" ? (CAT[c.value] || "no type") : (c.value ? fuLabel(c.value).t : "empty");
+      var lab = { follow_up: "Next call", meeting_date: "Meeting date", category: "Type" }[c.dataset.c];
+      if (!confirm("Change " + lab + " to " + nv + "?")) { c.value = or[c.dataset.c] || ""; return; }
+    }
     if (c.dataset.c === "follow_up") {
       var v = c.value || null;
       if (await patchRow(id, v ? { follow_up: v } : { follow_up: null, follow_time: null })) { toast(v ? "Next call: " + fuLabel(v).t : "Cleared"); renderSheet(); }
@@ -835,13 +849,13 @@ var CALL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
   });
   $("#sheetBody").addEventListener("click", async function (e) {
     var h = e.target.closest("[data-hot]");
-    if (h) { var id = +h.dataset.hot, r = rows.find(function (x) { return x.id === id; }); if (await patchRow(id, { is_hot: !r.is_hot })) { toast(r.is_hot ? "Marked hot" : "Not hot anymore"); renderSheet(); } return; }
+    if (h) { var id = +h.dataset.hot, r = rows.find(function (x) { return x.id === id; }); if (!sure(r.is_hot ? "Remove from hot?" : "Mark as hot?")) return; if (await patchRow(id, { is_hot: !r.is_hot })) { toast(r.is_hot ? "Marked hot" : "Not hot anymore"); renderSheet(); } return; }
     var pk = e.target.closest("[data-pick]");
     if (pk) { var menu = pk.nextElementSibling, was = menu.classList.contains("hide"); document.querySelectorAll(".pickmenu").forEach(function (x) { x.classList.add("hide"); }); if (was) { menu.classList.remove("hide"); var rc = pk.getBoundingClientRect(), mh = menu.offsetHeight, mw = menu.offsetWidth; menu.style.left = Math.max(8, rc.right - mw) + "px"; menu.style.top = (rc.bottom + 6 + mh > innerHeight ? rc.top - 6 - mh : rc.bottom + 6) + "px"; } return; }
     var to = e.target.closest("[data-to]");
-    if (to) { if (await patchRow(+to.dataset.id, { stage: "lead", category: to.dataset.to })) { toast("Moved to " + CAT[to.dataset.to] + " leads"); renderSheet(); } return; }
+    if (to) { if (!sure("Move to " + CAT[to.dataset.to] + " leads?")) return; if (await patchRow(+to.dataset.id, { stage: "lead", category: to.dataset.to })) { toast("Moved to " + CAT[to.dataset.to] + " leads"); renderSheet(); } return; }
     var m = e.target.closest("[data-move]");
-    if (m) { if (await patchRow(+m.dataset.id, { stage: m.dataset.move })) { toast({ meeting: "Moved to Meeting plans", lead: "Moved to Leads", client: "Moved to Live clients" }[m.dataset.move]); renderSheet(); } return; }
+    if (m) { if (!sure({ meeting: "Move to Meeting plans?", lead: "Move back to Leads?", client: "Move to Live clients?" }[m.dataset.move])) return; if (await patchRow(+m.dataset.id, { stage: m.dataset.move })) { toast({ meeting: "Moved to Meeting plans", lead: "Moved to Leads", client: "Moved to Live clients" }[m.dataset.move]); renderSheet(); } return; }
     var d = e.target.closest("[data-del]"); if (!d || !confirm("Delete this row?")) return;
     var did = +d.dataset.del, res = await sb.from("crm_contacts").delete().eq("id", did);
     if (res.error) return toast("Not deleted");
