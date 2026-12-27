@@ -129,7 +129,7 @@ tr:last-child td{border-bottom:0}
 .cell{width:100%;background:transparent;border:0;padding:12px;font-size:14px;color:var(--ink);outline:none;min-height:44px;resize:none;display:block;font:inherit}
 .cell:focus{background:rgba(45,140,255,.08);box-shadow:inset 0 0 0 2px var(--blue)}
 textarea.cell{overflow:hidden;white-space:pre-wrap;overflow-wrap:break-word;line-height:1.45;height:44px}
-.sheet .h-business{width:16%}.sheet .h-contact_person{width:11%}.sheet .h-phone{width:15%}.sheet .h-notes{width:28%}.sheet .h-follow_up{width:135px}.sheet .h-meeting_at{width:12%}.sheet .h-project{width:14%}.sheet .h-deal_value{width:110px}.sheet .h-biz_kind{width:15%}.sheet .h-src_page{width:90px}.sheet td{vertical-align:top}.sheet td.acts,.sheet td.rn{vertical-align:middle}
+.sheet .h-business{width:16%}.sheet .h-contact_person{width:11%}.sheet .h-phone{width:15%}.sheet .h-notes{width:28%}.sheet .h-follow_up{width:135px}.sheet .h-meeting_at{width:12%}.sheet .h-meeting_date{width:135px}.sheet .h-project{width:14%}.sheet .h-deal_value{width:110px}.sheet .h-biz_kind{width:15%}.sheet .h-src_page{width:90px}.sheet td{vertical-align:top}.sheet td.acts,.sheet td.rn{vertical-align:middle}
 .mvwrap{position:relative;display:inline-block}.pickmenu{position:fixed;z-index:200;min-width:170px;background:#15161c;border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 18px 40px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:2px}.pickmenu.hide{display:none}.pickmenu button{text-align:start;padding:9px 12px;border-radius:8px;font-size:14px;font-weight:600;color:var(--ink);background:transparent}.pickmenu button:hover{background:var(--line)}
 .fusort{background:none;border:0;color:inherit;font:inherit;font-weight:inherit;cursor:pointer;padding:0;white-space:nowrap}.fusort.on{color:var(--blue2)}
 .testchip{border-style:dashed}.mv.ok{background:rgba(37,211,102,.15);color:#4be08a}.pg{color:var(--mut);font-weight:700;white-space:nowrap;padding:12px 10px!important}
@@ -581,7 +581,7 @@ var CALL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
   var rows = [], sheetLoaded = false, cat = "all";
   var CAT = { car: "Car", realestate: "Real estate", clinic: "Clinic", beauty: "Barber / beauty", other: "Others" };
   var SUF = { car: "car", re: "realestate", clinic: "clinic", beauty: "beauty", other: "other" };
-  var FIELDS = "id,business,contact_person,phone,notes,category,is_hot,stage,meeting_at,follow_up,follow_time,project,deal_value,biz_kind,src_page";
+  var FIELDS = "id,business,contact_person,phone,notes,category,is_hot,stage,meeting_at,meeting_date,meeting_time,follow_up,follow_time,project,deal_value,biz_kind,src_page";
   var FLAME = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2s5 4.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 1-3.5S9 11 11 11c0-4 1-9 1-9z"/></svg>';
   async function loadSheet() {
     if (sheetLoaded) return renderSheet();
@@ -589,8 +589,8 @@ var CALL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
     if (r.error) { $("#sheetBody").innerHTML = '<tr><td colspan="8" class="empty">Couldn\'t load. Try again.</td></tr>'; return; }
     rows = r.data || []; sheetLoaded = true; renderSheet();
   }
-  function cols() { return cat === "test" ? ["biz_kind", "business", "contact_person", "phone", "src_page", "notes"] : isM() ? ["business", "contact_person", "phone", "meeting_at", "follow_up", "notes"] : cat === "client" ? ["business", "contact_person", "phone", "project", "deal_value", "notes"] : ["business", "contact_person", "phone", "follow_up", "notes"]; }
-  var LABEL = { business: "Business", contact_person: "Contact person", phone: "Phone", meeting_at: "Meeting (day / time)", biz_kind: "What it is", src_page: "PDF page", follow_up: "Next call", project: "Project", deal_value: "Deal (EGP)", notes: "Notes" };
+  function cols() { return cat === "test" ? ["biz_kind", "business", "contact_person", "phone", "src_page", "notes"] : isM() ? ["business", "contact_person", "phone", "meeting_date", "follow_up", "notes"] : cat === "client" ? ["business", "contact_person", "phone", "project", "deal_value", "notes"] : ["business", "contact_person", "phone", "follow_up", "notes"]; }
+  var LABEL = { business: "Business", contact_person: "Contact person", phone: "Phone", meeting_at: "Meeting (day / time)", meeting_date: "Meeting", biz_kind: "What it is", src_page: "PDF page", follow_up: "Next call", project: "Project", deal_value: "Deal (EGP)", notes: "Notes" };
   function isoDay(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
   function todayISO() { return isoDay(new Date()); }
   function addDays(n) { var d = new Date(); d.setDate(d.getDate() + n); return isoDay(d); }
@@ -602,10 +602,11 @@ var CALL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
     if (v === addDays(1)) return { t: "Tomorrow", c: "" };
     return { t: nice, c: "" };
   }
-  function fuCell(r) {
-    var L = fuLabel(r.follow_up);
-    var tm = r.follow_up ? '<label class="fu-tm' + (r.follow_time ? " set" : "") + '"><span>' + (r.follow_time ? fmtTime(r.follow_time) : "+ time") + '</span><input type="time" class="fu-tin" data-c="follow_time" value="' + (r.follow_time || "") + '" aria-label="Next call time"></label>' : "";
-    return '<td><div class="fu-wrap"><div class="fu ' + L.c + '"><span class="fu-t">' + L.t + '</span><input type="date" class="fu-in" data-c="follow_up" value="' + (r.follow_up || "") + '" aria-label="Next call date">' + (r.follow_up ? '<button class="fu-x" data-fux title="Clear">\u00d7</button>' : "") + "</div>" + tm + "</div></td>";
+  function fuCell(r, df, tf) {
+    df = df || "follow_up"; tf = tf || "follow_time";
+    var L = fuLabel(r[df]);
+    var tm = r[df] ? '<label class="fu-tm' + (r[tf] ? " set" : "") + '"><span>' + (r[tf] ? fmtTime(r[tf]) : "+ time") + '</span><input type="time" class="fu-tin" data-c="' + tf + '" value="' + (r[tf] || "") + '" aria-label="Time"></label>' : "";
+    return '<td><div class="fu-wrap"><div class="fu ' + L.c + '"><span class="fu-t">' + L.t + '</span><input type="date" class="fu-in" data-c="' + df + '" value="' + (r[df] || "") + '" aria-label="Date">' + (r[df] ? '<button class="fu-x" data-fux="' + df + '" title="Clear">\u00d7</button>' : "") + "</div>" + tm + "</div></td>";
   }
   function fmtTime(t) { var p = String(t).split(":"), h = +p[0], m = p[1]; return (h % 12 || 12) + ":" + m + (h < 12 ? " AM" : " PM"); }
   function digits(p) { var d = String(p || "").replace(/\D/g, ""); return d.length >= 7 ? d.slice(-9) : ""; }
@@ -634,7 +635,8 @@ var CALL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
     var due = rows.filter(function (r) { return r.stage !== "client" && r.follow_up && r.follow_up <= todayISO(); }).length;
     $("#todayBadge").textContent = due; $("#todayBadge").classList.toggle("hide", !due);
     var pool = rows.filter(inView);
-    if (cat === "today" || (fuSort && C.indexOf("follow_up") > -1)) pool.sort(function (a, b) { var x = (a.follow_up || "9999") + (a.follow_time || "99:99"), y = (b.follow_up || "9999") + (b.follow_time || "99:99"); return x < y ? -1 : x > y ? 1 : 0; });
+    if (isM()) pool.sort(function (a, b) { var x = (a.meeting_date || "9999") + (a.meeting_time || "99:99"), y = (b.meeting_date || "9999") + (b.meeting_time || "99:99"); return x < y ? -1 : x > y ? 1 : 0; });
+    else if (cat === "today" || (fuSort && C.indexOf("follow_up") > -1)) pool.sort(function (a, b) { var x = (a.follow_up || "9999") + (a.follow_time || "99:99"), y = (b.follow_up || "9999") + (b.follow_time || "99:99"); return x < y ? -1 : x > y ? 1 : 0; });
     var list = pool.filter(function (r) { return !q || C.map(function (c) { return r[c] || ""; }).join(" ").toLowerCase().indexOf(q) > -1; });
     $("#scount").textContent = list.length + " of " + pool.length;
     var span = C.length + 3;
@@ -646,6 +648,7 @@ var CALL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
       var sel = '<td><select class="cell sel" data-c="category"><option value=""' + (!r.category ? " selected" : "") + ">\u2014</option>" + Object.keys(CAT).map(function (k) { return '<option value="' + k + '"' + (r.category === k ? " selected" : "") + ">" + CAT[k] + "</option>"; }).join("") + "</select></td>";
       var cells = C.map(function (c) {
         if (c === "follow_up") return fuCell(r);
+        if (c === "meeting_date") return fuCell(r, "meeting_date", "meeting_time");
         if (c === "src_page") return '<td class="pg">' + (r.src_page ? "p. " + r.src_page : "") + "</td>";
         if (c === "deal_value") return '<td><input class="cell" data-c="deal_value" type="number" min="0" step="1" inputmode="numeric" value="' + (r.deal_value == null ? "" : Math.round(r.deal_value)) + '" placeholder="0"></td>';
         var ta = true;
@@ -702,7 +705,7 @@ var CALL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
   }
   var saveT = {};
   $("#sheetBody").addEventListener("input", function (e) {
-    var c = e.target.closest(".cell"); if (c && c.tagName === "TEXTAREA") fit(c); if (!c || c.dataset.c === "category" || c.dataset.c === "follow_up") return;
+    var c = e.target.closest(".cell"); if (c && c.tagName === "TEXTAREA") fit(c); if (!c || c.dataset.c === "category" || c.dataset.c === "follow_up" || c.dataset.c === "meeting_date") return;
     var id = +c.closest("tr").dataset.id, col = c.dataset.c, val = c.value;
     if (col === "phone") { var dup = findDup(val, id); c.classList.toggle("dup", !!dup); if (dup) { clearTimeout(c._dt); c._dt = setTimeout(function () { toast("This number is already saved: " + dup); }, 700); } }
     var r = rows.find(function (x) { return x.id === id; }); if (r) r[col] = val;
@@ -715,7 +718,7 @@ var CALL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
   });
   $("#sheetBody").addEventListener("click", async function (e) {
     var x = e.target.closest("[data-fux]");
-    if (x) { e.preventDefault(); e.stopPropagation(); var id = +x.closest("tr").dataset.id; if (await patchRow(id, { follow_up: null, follow_time: null })) { toast("Cleared"); renderSheet(); } return; }
+    if (x) { e.preventDefault(); e.stopPropagation(); var id = +x.closest("tr").dataset.id; var dfx = x.dataset.fux || "follow_up", patch = {}; patch[dfx] = null; patch[dfx === "meeting_date" ? "meeting_time" : "follow_time"] = null; if (await patchRow(id, patch)) { toast("Cleared"); renderSheet(); } return; }
     var fi = e.target.closest(".fu-in, .fu-tin"); if (fi && fi.showPicker) { try { fi.showPicker(); } catch (err) {} }
   }, true);
   $("#sheetBody").addEventListener("change", async function (e) {
@@ -723,6 +726,16 @@ var CALL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
     if (c.dataset.c === "follow_up") {
       var v = c.value || null;
       if (await patchRow(id, v ? { follow_up: v } : { follow_up: null, follow_time: null })) { toast(v ? "Next call: " + fuLabel(v).t : "Cleared"); renderSheet(); }
+      return;
+    }
+    if (c.dataset.c === "meeting_date") {
+      var mv = c.value || null;
+      if (await patchRow(id, mv ? { meeting_date: mv } : { meeting_date: null, meeting_time: null })) { toast(mv ? "Meeting: " + fuLabel(mv).t : "Cleared"); renderSheet(); }
+      return;
+    }
+    if (c.dataset.c === "meeting_time") {
+      var mt = c.value || null;
+      if (await patchRow(id, { meeting_time: mt })) { toast(mt ? "Meeting time: " + fmtTime(mt) : "Time cleared"); renderSheet(); }
       return;
     }
     if (c.dataset.c === "follow_time") {
