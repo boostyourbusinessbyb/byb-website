@@ -337,6 +337,24 @@
   try { if (!sessionStorage.getItem("byb-src") || location.search) sessionStorage.setItem("byb-src", detectSource()); } catch (e) {}
   function leadSource() { try { return sessionStorage.getItem("byb-src") || detectSource(); } catch (e) { return detectSource(); } }
 
+  /* ---------- Visitor count (no personal data). Skipped on Shady's own devices (set by the CRM) ---------- */
+  (function () {
+    try {
+      if (localStorage.getItem("byb-notrack") === "1") return;
+      if (sessionStorage.getItem("byb-visit")) return;
+      sessionStorage.setItem("byb-visit", "1");
+      var vid = localStorage.getItem("byb-vid");
+      if (!vid) { vid = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem("byb-vid", vid); }
+    } catch (e) { return; }
+    var C = window.BYB_CONFIG || {}; if (!C.SUPABASE_URL || !C.SUPABASE_ANON_KEY) return;
+    var mob = matchMedia("(max-width: 820px)").matches || /Mobi|Android|iPhone/i.test(navigator.userAgent);
+    fetch(C.SUPABASE_URL.replace(/\/$/, "") + "/rest/v1/site_visits", {
+      method: "POST", keepalive: true,
+      headers: { "Content-Type": "application/json", "apikey": C.SUPABASE_ANON_KEY, "Prefer": "return=minimal" },
+      body: JSON.stringify({ source: leadSource(), device: mob ? "mobile" : "desktop", visitor: vid, lang: lang() })
+    }).catch(function () {});
+  })();
+
   /* ---------- Logo = back to top; in-page links scroll smoothly and keep the address clean ---------- */
   document.querySelectorAll('a[href^="#"]').forEach(function (a) {
     a.addEventListener("click", function (e) {

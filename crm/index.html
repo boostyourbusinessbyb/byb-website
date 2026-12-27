@@ -56,6 +56,19 @@ h2{font-size:28px;font-weight:900}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip{padding:7px 14px;border-radius:99px;border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--mut)}
 .chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.vstats{grid-template-columns:repeat(4,1fr)}
+@media (max-width:820px){.vstats{grid-template-columns:repeat(2,1fr)}}
+.vh{padding:12px 16px;font-size:13px;font-weight:700;color:var(--mut);border-bottom:1px solid var(--line)}
+.vchart{display:flex;align-items:flex-end;gap:3px;height:160px;padding:14px 16px 4px}
+.vb{flex:1;height:100%;display:flex;flex-direction:column-reverse;align-items:center;position:relative}
+.vb i{display:block;width:100%;border-radius:4px 4px 0 0;background:#2D8CFF}
+.vb em{font-style:normal;font-size:10px;color:var(--mut);margin-bottom:2px}
+.vaxis{display:flex;justify-content:space-between;padding:4px 16px 12px;font-size:11px;color:var(--mut)}
+.vgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+@media (max-width:820px){.vgrid{grid-template-columns:1fr}}
+.vr{display:grid;grid-template-columns:130px 1fr 40px 40px;align-items:center;gap:10px;padding:10px 16px;font-size:14px}
+.vt{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.vt i{display:block;height:100%;border-radius:99px}
+.vr b{text-align:end}.vr small{color:var(--mut);text-align:end}
 .box{background:var(--s);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
 .lead{border-bottom:1px solid var(--line)}
 .lead:last-child{border-bottom:0}
@@ -186,6 +199,7 @@ textarea.cell{overflow:hidden;white-space:pre-wrap;overflow-wrap:break-word;line
     <button class="nav on" data-tab="leads"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="6.5" r="3.4"/><path d="M3 17.5c.8-3.4 3.6-5.3 7-5.3s6.2 1.9 7 5.3"/></svg><span>APIs</span><span class="badge hide" id="newBadge">0</span></button>
     <button class="nav" data-tab="sheet"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="16" height="14" rx="2"/><path d="M2 8h16M2 12.5h16M7.5 3v14"/></svg><span>Leads</span></button>
     <button class="nav" data-tab="mkt"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17v-7M8.5 17V4M14 17v-6M19 17H1"/></svg><span>Marketing</span></button>
+    <button class="nav" data-tab="vis"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1.5 10S4.8 4 10 4s8.5 6 8.5 6-3.3 6-8.5 6-8.5-6-8.5-6z"/><circle cx="10" cy="10" r="2.6"/></svg><span>Visitors</span></button>
     <button class="out" id="logout">Log out</button>
   </aside>
 
@@ -256,6 +270,28 @@ textarea.cell{overflow:hidden;white-space:pre-wrap;overflow-wrap:break-word;line
       <div class="box" style="margin-top:10px"><table><tbody id="spendList"></tbody></table></div>
       <p class="muted" style="font-size:13px;margin-top:12px">Pick <b>Spent</b> or <b>Earned</b>, choose the platform, type the amount, press Add.</p>
     </section>
+    <section id="vis" class="hide">
+      <div class="top">
+        <div><h2>Visitors</h2><p class="muted" style="font-size:14px">Who opened your website, and from where</p></div>
+        <button class="btn ghost" id="visRefresh" type="button">Refresh</button>
+      </div>
+      <div class="stats vstats" style="margin-top:18px">
+        <div class="st"><span>Today</span><b id="vToday">0</b><span id="vTodayU">visitors</span></div>
+        <div class="st"><span>Last 7 days</span><b id="vWeek">0</b><span id="vWeekU">visitors</span></div>
+        <div class="st"><span>Last 30 days</span><b id="vMonth">0</b><span id="vMonthU">visitors</span></div>
+        <div class="st"><span>Filled the form (30 days)</span><b id="vForm">0</b><span id="vConv">of visitors</span></div>
+      </div>
+      <div class="box vchart-box" style="margin-top:18px">
+        <div class="vh">Last 30 days</div>
+        <div class="vchart" id="vChart"></div>
+        <div class="vaxis"><span id="vAx0"></span><span>Today</span></div>
+      </div>
+      <div class="vgrid">
+        <div class="box"><div class="vh">Where they came from (30 days)</div><div id="vSrc"></div></div>
+        <div class="box"><div class="vh">Device (30 days)</div><div id="vDev"></div></div>
+      </div>
+      <p class="muted" style="font-size:13px;margin-top:12px">Your own visits from this phone or laptop are not counted, since you opened the CRM on it. People with ad blockers may be missed, so read the numbers as close, not exact.</p>
+    </section>
   </main>
 </div>
 
@@ -314,6 +350,41 @@ var CALL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
     if (ok.error || !ok.data) { await sb.auth.signOut(); return showLogin("This account is not allowed to open the CRM"); }
     clearInterval(start.t); start.t = setInterval(loadLeads, 30000);
   }
+  /* ---------- visitors ---------- */
+  try { localStorage.setItem("byb-notrack", "1"); } catch (e) {}
+  var SRC_NAME = { instagram: "Instagram", facebook: "Facebook", google: "Google", tiktok: "TikTok", whatsapp: "WhatsApp", direct: "Direct / typed link" };
+  var SRC_COL = { instagram: "#E1306C", facebook: "#1877F2", google: "#F4B400", tiktok: "#25F4EE", whatsapp: "#25D366", direct: "#8a93a3" };
+  function dayKey(d) { var x = new Date(d); return x.getFullYear() + "-" + ("0" + (x.getMonth() + 1)).slice(-2) + "-" + ("0" + x.getDate()).slice(-2); }
+  async function loadVisits() {
+    var since = new Date(); since.setHours(0, 0, 0, 0); since.setDate(since.getDate() - 29);
+    var res = await Promise.all([
+      sb.from("site_visits").select("created_at,source,device,visitor").gte("created_at", since.toISOString()).order("created_at", { ascending: true }).limit(20000),
+      sb.from("contact_submissions").select("id", { count: "exact", head: true }).gte("created_at", since.toISOString())
+    ]);
+    if (res[0].error) { toast("Could not load visitors"); return; }
+    var v = res[0].data || [], forms = res[1].count || 0, now = new Date();
+    var t0 = new Date(now); t0.setHours(0, 0, 0, 0); var w0 = new Date(t0); w0.setDate(w0.getDate() - 6);
+    function cnt(from) { var a = v.filter(function (x) { return new Date(x.created_at) >= from; }); var u = {}; a.forEach(function (x) { u[x.visitor || Math.random()] = 1; }); return [a.length, Object.keys(u).length]; }
+    var T = cnt(t0), W = cnt(w0), M = cnt(since);
+    $("#vToday").textContent = T[0]; $("#vTodayU").textContent = T[1] + " different people";
+    $("#vWeek").textContent = W[0]; $("#vWeekU").textContent = W[1] + " different people";
+    $("#vMonth").textContent = M[0]; $("#vMonthU").textContent = M[1] + " different people";
+    $("#vForm").textContent = forms; $("#vConv").textContent = M[1] ? Math.round(forms / M[1] * 100) + "% of visitors" : "of visitors";
+    var days = [], byDay = {}; v.forEach(function (x) { var k = dayKey(x.created_at); byDay[k] = (byDay[k] || 0) + 1; });
+    for (var i = 29; i >= 0; i--) { var d = new Date(t0); d.setDate(d.getDate() - i); days.push({ k: dayKey(d), d: d, n: byDay[dayKey(d)] || 0 }); }
+    var mx = Math.max(1, Math.max.apply(null, days.map(function (x) { return x.n; })));
+    $("#vChart").innerHTML = days.map(function (x) { return '<div class="vb" title="' + x.d.toDateString().slice(0, 10) + ": " + x.n + '"><i style="height:' + Math.max(2, Math.round(x.n / mx * 100)) + '%"></i>' + (x.n ? "<em>" + x.n + "</em>" : "") + "</div>"; }).join("");
+    $("#vAx0").textContent = days[0].d.toDateString().slice(4, 10);
+    function bars(field, names, cols) {
+      var c = {}; v.forEach(function (x) { c[x[field]] = (c[x[field]] || 0) + 1; });
+      var keys = Object.keys(c).sort(function (a, b) { return c[b] - c[a]; });
+      if (!keys.length) return '<p class="muted" style="padding:14px 16px;font-size:14px">No visits yet.</p>';
+      return keys.map(function (k) { var pct = Math.round(c[k] / v.length * 100); return '<div class="vr"><span>' + (names[k] || k) + '</span><div class="vt"><i style="width:' + pct + "%;background:" + (cols[k] || "var(--blue)") + '"></i></div><b>' + c[k] + '</b><small>' + pct + "%</small></div>"; }).join("");
+    }
+    $("#vSrc").innerHTML = bars("source", SRC_NAME, SRC_COL);
+    $("#vDev").innerHTML = bars("device", { mobile: "Phone", desktop: "Computer" }, { mobile: "#2D8CFF", desktop: "#7CC4FF" });
+  }
+  $("#visRefresh").addEventListener("click", loadVisits);
   function showLogin(msg) { $("#app").classList.add("hide"); $("#login").classList.remove("hide"); $("#loginErr").textContent = msg || ""; }
   $("#loginForm").addEventListener("submit", async function (e) {
     e.preventDefault(); var f = e.target, b = f.querySelector("button"); b.disabled = true; $("#loginErr").textContent = "";
@@ -331,6 +402,8 @@ var CALL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
       $("#leads").classList.toggle("hide", n.dataset.tab !== "leads");
       $("#mkt").classList.toggle("hide", n.dataset.tab !== "mkt");
       $("#sheet").classList.toggle("hide", n.dataset.tab !== "sheet");
+      $("#vis").classList.toggle("hide", n.dataset.tab !== "vis");
+      if (n.dataset.tab === "vis") loadVisits();
       if (n.dataset.tab === "sheet") requestAnimationFrame(fitAll);
       if (n.dataset.tab === "sheet") loadSheet();
       if (n.dataset.tab === "mkt") renderMkt();
