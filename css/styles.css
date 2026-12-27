@@ -666,3 +666,9 @@ html:not([data-bg="glow"]) .bgfx u,html:not([data-bg="glow"]) .bgfx s{display:no
 @media (max-width:899px){.tcard{max-width:420px;width:100%;justify-self:center}}
 @media (min-width:900px){.tv{aspect-ratio:auto;flex:1;min-height:420px}}
 .progress{display:none!important}
+.tv-snd{bottom:auto;top:12px}
+.tv-ctl{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:10px;padding:22px 12px 10px;background:linear-gradient(transparent,rgba(0,0,0,.75));direction:ltr}
+.tv-pp{width:32px;height:32px;flex:none;border-radius:50%;background:rgba(255,255,255,.92);color:#000;display:grid;place-items:center}
+.tv-pp .i-play{display:none}.tcard.paused .tv-pp .i-play{display:block}.tcard.paused .tv-pp .i-pause{display:none}
+.tv-seek{flex:1;height:4px;accent-color:#2D8CFF;cursor:pointer}
+.tv-time{font-size:11px;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}

@@ -444,7 +444,17 @@
       show();
     }
     b.addEventListener("click", function (e) { e.stopPropagation(); toggle(); });
-    v.addEventListener("click", toggle);
+    var pp = document.getElementById("tpp"), sk = document.getElementById("tseek"), tm = document.getElementById("ttime"), seeking = false;
+    function fmt(t) { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ":" + ("0" + (t % 60)).slice(-2); }
+    function ppShow() { card.classList.toggle("paused", v.paused); }
+    v.addEventListener("play", ppShow); v.addEventListener("pause", ppShow);
+    v.addEventListener("timeupdate", function () { if (!seeking && v.duration) sk.value = Math.round(v.currentTime / v.duration * 1000); tm.textContent = fmt(v.currentTime) + " / " + fmt(v.duration); });
+    v.addEventListener("loadedmetadata", function () { tm.textContent = "0:00 / " + fmt(v.duration); });
+    sk.addEventListener("input", function () { seeking = true; if (v.duration) { v.currentTime = sk.value / 1000 * v.duration; tm.textContent = fmt(v.currentTime) + " / " + fmt(v.duration); } });
+    sk.addEventListener("change", function () { seeking = false; });
+    ["click", "pointerdown"].forEach(function (ev) { sk.addEventListener(ev, function (e) { e.stopPropagation(); }); });
+    pp.addEventListener("click", function (e) { e.stopPropagation(); if (v.paused) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause(); });
+    v.addEventListener("click", function () { if (v.paused) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause(); });
     ["pointerdown", "keydown", "touchstart"].forEach(function (ev) {
       window.addEventListener(ev, function once() { if (inView && wantSound && v.muted) start(); }, { passive: true });
     });
