@@ -116,7 +116,8 @@ tr:last-child td{border-bottom:0}
 .cell{width:100%;background:transparent;border:0;padding:12px;font-size:14px;color:var(--ink);outline:none;min-height:44px;resize:none;display:block;font:inherit}
 .cell:focus{background:rgba(45,140,255,.08);box-shadow:inset 0 0 0 2px var(--blue)}
 textarea.cell{overflow:hidden;white-space:pre-wrap;overflow-wrap:break-word;line-height:1.45;height:44px}
-.sheet .h-business{width:16%}.sheet .h-contact_person{width:11%}.sheet .h-phone{width:15%}.sheet .h-notes{width:28%}.sheet .h-follow_up{width:135px}.sheet .h-meeting_at{width:12%}.sheet .h-project{width:14%}.sheet .h-deal_value{width:110px}.sheet td{vertical-align:top}.sheet td.acts,.sheet td.rn{vertical-align:middle}
+.sheet .h-business{width:16%}.sheet .h-contact_person{width:11%}.sheet .h-phone{width:15%}.sheet .h-notes{width:28%}.sheet .h-follow_up{width:135px}.sheet .h-meeting_at{width:12%}.sheet .h-project{width:14%}.sheet .h-deal_value{width:110px}.sheet .h-biz_kind{width:15%}.sheet .h-src_page{width:90px}.sheet td{vertical-align:top}.sheet td.acts,.sheet td.rn{vertical-align:middle}
+.testchip{border-style:dashed}.mv.ok{background:rgba(37,211,102,.15);color:#4be08a}.pg{color:var(--mut);font-weight:700;white-space:nowrap;padding:12px 10px!important}
 .dd{position:relative;display:inline-block}
 .ddbtn .car{font-size:11px;margin-inline-start:6px;opacity:.7}.ddsub{font-weight:800}
 .ddmenu{position:absolute;top:calc(100% + 6px);left:0;z-index:30;min-width:190px;background:#15161c;border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 18px 40px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:2px}
@@ -222,7 +223,7 @@ textarea.cell{overflow:hidden;white-space:pre-wrap;overflow-wrap:break-word;line
         <div><h2>Leads</h2><p class="muted" style="font-size:14px">Your own list. Type in any cell, it saves by itself.</p></div>
         <button class="btn" id="addRow">+ Add row</button>
       </div>
-      <div class="chips" id="catChips" style="margin-top:18px"><button class="chip" data-cat="today">Today's calls <span class="badge hide" id="todayBadge" style="position:static;transform:none;margin:0 0 0 4px">0</span></button><button class="chip on" data-cat="all">All</button><div class="dd" data-dd="car"><button class="chip ddbtn" type="button">Cars <span class="ddsub"></span><span class="car">▾</span></button><div class="ddmenu hide"><button class="ddit" data-cat="car">Leads</button><button class="ddit" data-cat="hot_car"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2s5 4.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 1-3.5S9 11 11 11c0-4 1-9 1-9z"/></svg>Hot</button><button class="ddit" data-cat="meeting_car">Meeting plans</button></div></div><div class="dd" data-dd="re"><button class="chip ddbtn" type="button">Real estate <span class="ddsub"></span><span class="car">▾</span></button><div class="ddmenu hide"><button class="ddit" data-cat="realestate">Leads</button><button class="ddit" data-cat="hot_re"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2s5 4.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 1-3.5S9 11 11 11c0-4 1-9 1-9z"/></svg>Hot</button><button class="ddit" data-cat="meeting_re">Meeting plans</button></div></div><button class="chip" data-cat="client">Live clients</button></div>
+      <div class="chips" id="catChips" style="margin-top:18px"><button class="chip" data-cat="today">Today's calls <span class="badge hide" id="todayBadge" style="position:static;transform:none;margin:0 0 0 4px">0</span></button><button class="chip on" data-cat="all">All</button><div class="dd" data-dd="car"><button class="chip ddbtn" type="button">Cars <span class="ddsub"></span><span class="car">▾</span></button><div class="ddmenu hide"><button class="ddit" data-cat="car">Leads</button><button class="ddit" data-cat="hot_car"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2s5 4.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 1-3.5S9 11 11 11c0-4 1-9 1-9z"/></svg>Hot</button><button class="ddit" data-cat="meeting_car">Meeting plans</button></div></div><div class="dd" data-dd="re"><button class="chip ddbtn" type="button">Real estate <span class="ddsub"></span><span class="car">▾</span></button><div class="ddmenu hide"><button class="ddit" data-cat="realestate">Leads</button><button class="ddit" data-cat="hot_re"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2s5 4.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 1-3.5S9 11 11 11c0-4 1-9 1-9z"/></svg>Hot</button><button class="ddit" data-cat="meeting_re">Meeting plans</button></div></div><button class="chip" data-cat="client">Live clients</button><button class="chip testchip" data-cat="test">Test filled leads</button></div>
       <div class="fbar" style="margin-top:12px"><input class="in search" id="sq" type="search" placeholder="Search business, name, phone or notes…"><span class="muted" id="scount" style="font-size:13px"></span></div>
       <div class="box sheetbox" style="margin-top:12px">
         <table class="sheet"><thead id="sheetHead"></thead><tbody id="sheetBody"></tbody></table>
@@ -500,7 +501,7 @@ var CALL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
   /* ---------- leads sheet ---------- */
   var rows = [], sheetLoaded = false, cat = "all";
   var CAT = { car: "Car", realestate: "Real estate" };
-  var FIELDS = "id,business,contact_person,phone,notes,category,is_hot,stage,meeting_at,follow_up,project,deal_value";
+  var FIELDS = "id,business,contact_person,phone,notes,category,is_hot,stage,meeting_at,follow_up,project,deal_value,biz_kind,src_page";
   var FLAME = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2s5 4.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 1-3.5S9 11 11 11c0-4 1-9 1-9z"/></svg>';
   async function loadSheet() {
     if (sheetLoaded) return renderSheet();
@@ -508,8 +509,8 @@ var CALL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
     if (r.error) { $("#sheetBody").innerHTML = '<tr><td colspan="8" class="empty">Couldn\'t load. Try again.</td></tr>'; return; }
     rows = r.data || []; sheetLoaded = true; renderSheet();
   }
-  function cols() { return isM() ? ["business", "contact_person", "phone", "meeting_at", "follow_up", "notes"] : cat === "client" ? ["business", "contact_person", "phone", "project", "deal_value", "notes"] : ["business", "contact_person", "phone", "follow_up", "notes"]; }
-  var LABEL = { business: "Business", contact_person: "Contact person", phone: "Phone", meeting_at: "Meeting (day / time)", follow_up: "Next call", project: "Project", deal_value: "Deal (EGP)", notes: "Notes" };
+  function cols() { return cat === "test" ? ["biz_kind", "business", "contact_person", "phone", "src_page", "notes"] : isM() ? ["business", "contact_person", "phone", "meeting_at", "follow_up", "notes"] : cat === "client" ? ["business", "contact_person", "phone", "project", "deal_value", "notes"] : ["business", "contact_person", "phone", "follow_up", "notes"]; }
+  var LABEL = { business: "Business", contact_person: "Contact person", phone: "Phone", meeting_at: "Meeting (day / time)", biz_kind: "What it is", src_page: "PDF page", follow_up: "Next call", project: "Project", deal_value: "Deal (EGP)", notes: "Notes" };
   function isoDay(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
   function todayISO() { return isoDay(new Date()); }
   function addDays(n) { var d = new Date(); d.setDate(d.getDate() + n); return isoDay(d); }
@@ -535,6 +536,8 @@ var CALL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
     return null;
   }
   function inView(r) {
+    if (cat === "test") return r.stage === "test";
+    if (r.stage === "test") return false;
     if (cat === "today") return r.stage !== "client" && r.follow_up && r.follow_up <= todayISO();
     if (isM()) return r.stage === "meeting" && (r.category || "car") === mcat();
     if (cat === "client") return r.stage === "client";
@@ -554,20 +557,22 @@ var CALL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
     $("#scount").textContent = list.length + " of " + pool.length;
     var span = C.length + 3;
     if (!list.length) {
-      var msg = q ? "Nothing matches your search" : cat === "today" ? "No calls due today. Set \u201cNext call\u201d on any lead." : cat === "client" ? "No live clients yet. Press \u201c\u2192 Client\u201d on a meeting when you win it." : isM() ? "No meetings yet. Press \u201c\u2192 Meeting\u201d on any lead to move it here." : isH() ? "No hot leads yet. Press the flame on any lead." : "Empty. Press \u201c+ Add row\u201d to start.";
+      var msg = q ? "Nothing matches your search" : cat === "today" ? "No calls due today. Set \u201cNext call\u201d on any lead." : cat === "client" ? "No live clients yet. Press \u201c\u2192 Client\u201d on a meeting when you win it." : isM() ? "No meetings yet. Press \u201c\u2192 Meeting\u201d on any lead to move it here." : isH() ? "No hot leads yet. Press the flame on any lead." : cat === "test" ? "Nothing waiting for review." : "Empty. Press \u201c+ Add row\u201d to start.";
       $("#sheetBody").innerHTML = '<tr><td colspan="' + span + '" class="empty">' + msg + "</td></tr>"; return;
     }
     $("#sheetBody").innerHTML = list.map(function (r, n) {
       var sel = '<td><select class="cell sel" data-c="category"><option value=""' + (!r.category ? " selected" : "") + ">\u2014</option>" + Object.keys(CAT).map(function (k) { return '<option value="' + k + '"' + (r.category === k ? " selected" : "") + ">" + CAT[k] + "</option>"; }).join("") + "</select></td>";
       var cells = C.map(function (c) {
         if (c === "follow_up") return fuCell(r);
+        if (c === "src_page") return '<td class="pg">' + (r.src_page ? "p. " + r.src_page : "") + "</td>";
         if (c === "deal_value") return '<td><input class="cell" data-c="deal_value" type="number" min="0" step="1" inputmode="numeric" value="' + (r.deal_value == null ? "" : Math.round(r.deal_value)) + '" placeholder="0"></td>';
         var ta = true;
         return "<td><" + (ta ? "textarea" : "input") + ' class="cell" data-c="' + c + '" dir="auto"' + (c === "phone" ? ' inputmode="tel"' : "") + (c === "meeting_at" ? ' placeholder="e.g. Sunday 3pm"' : "") + (ta ? ' rows="1">' + esc(r[c]) + "</textarea>" : ' value="' + esc(r[c]) + '">') + "</td>";
       }).join("");
       var acts = '<td class="acts"><button class="flame' + (r.is_hot ? " on" : "") + '" data-hot="' + r.id + '" title="Hot lead">' + FLAME + "</button> " +
         (r.phone ? '<a class="call" href="' + telLink(r.phone) + '" title="Call">' + CALL + '</a> <a class="wa" href="' + waLink(r.phone) + '" target="_blank" rel="noopener" title="WhatsApp">' + WA + "</a> " : "") +
-        (r.stage === "meeting" ? '<button class="mv" data-move="client" data-id="' + r.id + '" title="Won: move to live clients">\u2192 Client</button> <button class="mv" data-move="lead" data-id="' + r.id + '" title="Back to leads">\u2190 Leads</button>'
+        (r.stage === "test" ? '<button class="mv ok" data-move="lead" data-id="' + r.id + '" title="Looks right: move to its leads list">\u2713 Move to leads</button>'
+          : r.stage === "meeting" ? '<button class="mv" data-move="client" data-id="' + r.id + '" title="Won: move to live clients">\u2192 Client</button> <button class="mv" data-move="lead" data-id="' + r.id + '" title="Back to leads">\u2190 Leads</button>'
           : r.stage === "client" ? '<button class="mv" data-move="meeting" data-id="' + r.id + '" title="Back to meeting plans">\u2190 Meeting</button>'
           : '<button class="mv" data-move="meeting" data-id="' + r.id + '" title="Move to meeting plans">\u2192 Meeting</button>') +
         ' <button class="x" data-del="' + r.id + '" title="Delete row">\u00d7</button></td>';
@@ -615,7 +620,7 @@ var CALL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
     var h = e.target.closest("[data-hot]");
     if (h) { var id = +h.dataset.hot, r = rows.find(function (x) { return x.id === id; }); if (await patchRow(id, { is_hot: !r.is_hot })) { toast(r.is_hot ? "Marked hot" : "Not hot anymore"); renderSheet(); } return; }
     var m = e.target.closest("[data-move]");
-    if (m) { if (await patchRow(+m.dataset.id, { stage: m.dataset.move })) { toast({ meeting: "Moved to Meeting plans", lead: "Moved back to Leads", client: "Moved to Live clients" }[m.dataset.move]); renderSheet(); } return; }
+    if (m) { if (await patchRow(+m.dataset.id, { stage: m.dataset.move })) { toast({ meeting: "Moved to Meeting plans", lead: "Moved to Leads", client: "Moved to Live clients" }[m.dataset.move]); renderSheet(); } return; }
     var d = e.target.closest("[data-del]"); if (!d || !confirm("Delete this row?")) return;
     var did = +d.dataset.del, res = await sb.from("crm_contacts").delete().eq("id", did);
     if (res.error) return toast("Not deleted");

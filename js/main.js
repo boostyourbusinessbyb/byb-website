@@ -420,6 +420,22 @@
     m.querySelectorAll("[data-close]").forEach(function (el) { el.addEventListener("click", close); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !m.hidden) close(); });
   })();
+
+  /* testimonial video: plays muted when visible, tap for sound */
+  (function () {
+    var v = document.getElementById("tvid"), b = document.getElementById("tsnd"); if (!v || !b) return;
+    var card = v.closest(".tcard");
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause(); }); }, { threshold: 0.4 }).observe(v);
+    }
+    function toggle() {
+      v.muted = !v.muted; if (!v.muted) { v.currentTime = 0; }
+      var p = v.play(); if (p && p.catch) p.catch(function () {});
+      card.classList.toggle("sound", !v.muted);
+    }
+    b.addEventListener("click", function (e) { e.stopPropagation(); toggle(); });
+    v.addEventListener("click", toggle);
+  })();
   applyLang(lang());
   splitWords();
 })();
