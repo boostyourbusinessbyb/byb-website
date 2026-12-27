@@ -132,6 +132,7 @@ textarea.cell{overflow:hidden;white-space:pre-wrap;overflow-wrap:break-word;line
 .sheet .h-business{width:16%}.sheet .h-contact_person{width:11%}.sheet .h-phone{width:15%}.sheet .h-notes{width:28%}.sheet .h-follow_up{width:135px}.sheet .h-meeting_at{width:12%}.sheet .h-meeting_date{width:135px}.sheet .h-project{width:14%}.sheet .h-deal_value{width:110px}.sheet .h-biz_kind{width:15%}.sheet .h-src_page{width:90px}.sheet td{vertical-align:top}.sheet td.acts,.sheet td.rn{vertical-align:middle}
 .mvwrap{position:relative;display:inline-block}.pickmenu{position:fixed;z-index:200;min-width:170px;background:#15161c;border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 18px 40px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:2px}.pickmenu.hide{display:none}.pickmenu button{text-align:start;padding:9px 12px;border-radius:8px;font-size:14px;font-weight:600;color:var(--ink);background:transparent}.pickmenu button:hover{background:var(--line)}
 .fusort{background:none;border:0;color:inherit;font:inherit;font-weight:inherit;cursor:pointer;padding:0;white-space:nowrap}.fusort.on{color:var(--blue2)}
+.sec-row td{background:var(--s2);padding:14px 16px!important;border-top:1px solid var(--line)}.sec-t{font-weight:800;font-size:15px}.sec-n{margin-inline-start:8px;font-size:12px;font-weight:800;background:var(--line);color:var(--ink);border-radius:99px;padding:2px 8px}.sec-e{margin-inline-start:12px;color:var(--mut);font-size:13px}
 .testchip{border-style:dashed}.mv.ok{background:rgba(37,211,102,.15);color:#4be08a}.pg{color:var(--mut);font-weight:700;white-space:nowrap;padding:12px 10px!important}
 .dd{position:relative;display:inline-block}
 .ddbtn .car{font-size:11px;margin-inline-start:6px;opacity:.7}.ddsub{font-weight:800}
@@ -252,7 +253,7 @@ button.fu-tm{border:0;font-family:inherit}
         <div><h2>Leads</h2><p class="muted" style="font-size:14px">Your own list. Type in any cell, it saves by itself.</p></div>
         <button class="btn" id="addRow">+ Add row</button>
       </div>
-      <div class="chips" id="catChips" style="margin-top:18px"><button class="chip" data-cat="today">Today's calls <span class="badge hide" id="todayBadge" style="position:static;transform:none;margin:0 0 0 4px">0</span></button><button class="chip on" data-cat="all">All</button><div class="dd" data-dd="car"><button class="chip ddbtn" type="button">Cars <span class="ddsub"></span><span class="car">▾</span></button><div class="ddmenu hide"><button class="ddit" data-cat="car">Leads</button><button class="ddit" data-cat="hot_car"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2s5 4.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 1-3.5S9 11 11 11c0-4 1-9 1-9z"/></svg>Hot</button><button class="ddit" data-cat="meeting_car">Meeting plans</button></div></div><div class="dd" data-dd="re"><button class="chip ddbtn" type="button">Real estate <span class="ddsub"></span><span class="car">▾</span></button><div class="ddmenu hide"><button class="ddit" data-cat="realestate">Leads</button><button class="ddit" data-cat="hot_re"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2s5 4.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 1-3.5S9 11 11 11c0-4 1-9 1-9z"/></svg>Hot</button><button class="ddit" data-cat="meeting_re">Meeting plans</button></div></div><div class="dd" data-dd="clinic"><button class="chip ddbtn" type="button">Clinics <span class="ddsub"></span><span class="car">▾</span></button><div class="ddmenu hide"><button class="ddit" data-cat="clinic">Leads</button><button class="ddit" data-cat="hot_clinic"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2s5 4.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 1-3.5S9 11 11 11c0-4 1-9 1-9z"/></svg>Hot</button><button class="ddit" data-cat="meeting_clinic">Meeting plans</button></div></div><div class="dd" data-dd="beauty"><button class="chip ddbtn" type="button">Barbers / beauty <span class="ddsub"></span><span class="car">▾</span></button><div class="ddmenu hide"><button class="ddit" data-cat="beauty">Leads</button><button class="ddit" data-cat="hot_beauty"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2s5 4.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 1-3.5S9 11 11 11c0-4 1-9 1-9z"/></svg>Hot</button><button class="ddit" data-cat="meeting_beauty">Meeting plans</button></div></div><div class="dd" data-dd="other"><button class="chip ddbtn" type="button">Others <span class="ddsub"></span><span class="car">▾</span></button><div class="ddmenu hide"><button class="ddit" data-cat="other">Leads</button><button class="ddit" data-cat="hot_other"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2s5 4.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 1-3.5S9 11 11 11c0-4 1-9 1-9z"/></svg>Hot</button><button class="ddit" data-cat="meeting_other">Meeting plans</button></div></div><button class="chip" data-cat="client">Live clients</button><button class="chip testchip" data-cat="test">Test filled leads</button></div>
+      <div class="chips" id="catChips" style="margin-top:18px"><div class="dd" data-dd="sched"><button class="chip ddbtn" type="button">Schedule <span class="ddsub"></span><span class="badge hide" id="todayBadge" style="position:static;transform:none;margin:0 0 0 4px">0</span><span class="car">▾</span></button><div class="ddmenu hide"><button class="ddit" data-cat="today">Today</button><button class="ddit" data-cat="tomorrow">Tomorrow</button></div></div><button class="chip on" data-cat="all">All</button><div class="dd" data-dd="car"><button class="chip ddbtn" type="button">Cars <span class="ddsub"></span><span class="car">▾</span></button><div class="ddmenu hide"><button class="ddit" data-cat="car">Leads</button><button class="ddit" data-cat="hot_car"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2s5 4.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 1-3.5S9 11 11 11c0-4 1-9 1-9z"/></svg>Hot</button><button class="ddit" data-cat="meeting_car">Meeting plans</button></div></div><div class="dd" data-dd="re"><button class="chip ddbtn" type="button">Real estate <span class="ddsub"></span><span class="car">▾</span></button><div class="ddmenu hide"><button class="ddit" data-cat="realestate">Leads</button><button class="ddit" data-cat="hot_re"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2s5 4.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 1-3.5S9 11 11 11c0-4 1-9 1-9z"/></svg>Hot</button><button class="ddit" data-cat="meeting_re">Meeting plans</button></div></div><div class="dd" data-dd="clinic"><button class="chip ddbtn" type="button">Clinics <span class="ddsub"></span><span class="car">▾</span></button><div class="ddmenu hide"><button class="ddit" data-cat="clinic">Leads</button><button class="ddit" data-cat="hot_clinic"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2s5 4.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 1-3.5S9 11 11 11c0-4 1-9 1-9z"/></svg>Hot</button><button class="ddit" data-cat="meeting_clinic">Meeting plans</button></div></div><div class="dd" data-dd="beauty"><button class="chip ddbtn" type="button">Barbers / beauty <span class="ddsub"></span><span class="car">▾</span></button><div class="ddmenu hide"><button class="ddit" data-cat="beauty">Leads</button><button class="ddit" data-cat="hot_beauty"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2s5 4.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 1-3.5S9 11 11 11c0-4 1-9 1-9z"/></svg>Hot</button><button class="ddit" data-cat="meeting_beauty">Meeting plans</button></div></div><div class="dd" data-dd="other"><button class="chip ddbtn" type="button">Others <span class="ddsub"></span><span class="car">▾</span></button><div class="ddmenu hide"><button class="ddit" data-cat="other">Leads</button><button class="ddit" data-cat="hot_other"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2s5 4.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 1-3.5S9 11 11 11c0-4 1-9 1-9z"/></svg>Hot</button><button class="ddit" data-cat="meeting_other">Meeting plans</button></div></div><button class="chip" data-cat="client">Live clients</button><button class="chip testchip" data-cat="test">Test filled leads</button></div>
       <div class="fbar" style="margin-top:12px"><input class="in search" id="sq" type="search" placeholder="Search business, name, phone or notes…"><span class="muted" id="scount" style="font-size:13px"></span></div>
       <div class="box sheetbox" style="margin-top:12px">
         <table class="sheet"><thead id="sheetHead"></thead><tbody id="sheetBody"></tbody></table>
@@ -363,6 +364,7 @@ var CALL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
     $("#login").classList.add("hide"); $("#app").classList.remove("hide");
     var all = await Promise.all([sb.rpc("is_crm_admin"), loadLeads(), loadSpend()]), ok = all[0];
     if (ok.error || !ok.data) { await sb.auth.signOut(); return showLogin("This account is not allowed to open the CRM"); }
+    if (location.hash === "#today" || location.hash === "#tomorrow") { var want = location.hash.slice(1); history.replaceState(null, "", location.pathname); var nb = document.querySelector('.nav[data-tab="sheet"]'), tb = document.querySelector('#catChips [data-cat="today"]'); if (nb) nb.click(); if (tb) setTimeout(function () { var it = document.querySelector('#catChips [data-cat="' + want + '"]'); if (it) it.click(); }, 50); }
     clearInterval(start.t); start.t = setInterval(function () { if (!document.hidden && !$("#leads").classList.contains("hide")) loadLeads(); }, 30000);
   }
   /* ---------- visitors ---------- */
@@ -598,7 +600,11 @@ var CALL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
     if (r.error) { $("#sheetBody").innerHTML = '<tr><td colspan="8" class="empty">Couldn\'t load. Try again.</td></tr>'; return; }
     rows = r.data || []; sheetLoaded = true; renderSheet();
   }
-  function cols() { return cat === "test" ? ["biz_kind", "business", "contact_person", "phone", "src_page", "notes"] : isM() ? ["business", "contact_person", "phone", "meeting_date", "follow_up", "notes"] : cat === "client" ? ["business", "contact_person", "phone", "project", "deal_value", "notes"] : ["business", "contact_person", "phone", "follow_up", "notes"]; }
+  function isTodayRow(r) { var t = todayISO(); if (r.stage === "test") return false; return (r.stage !== "client" && r.follow_up && r.follow_up <= t) || (r.stage === "meeting" && r.meeting_date === t); }
+  function tmrISO() { var d = new Date(); d.setDate(d.getDate() + 1); return isoDay(d); }
+  function isTmrRow(r) { var m = tmrISO(); if (r.stage === "test") return false; return (r.stage !== "client" && r.follow_up === m) || (r.stage === "meeting" && r.meeting_date === m); }
+  function todayKey(r) { var t = todayISO(), keys = []; if (r.follow_up && r.follow_up <= t) keys.push((r.follow_up < t ? "0" : "1") + (r.follow_time || "99:99")); if (r.stage === "meeting" && r.meeting_date === t) keys.push("1" + (r.meeting_time || "99:99")); keys.sort(); return keys[0] || "9"; }
+  function cols() { return (cat === "today" || cat === "tomorrow") ? ["business", "contact_person", "phone", "meeting_date", "follow_up", "notes"] : cat === "test" ? ["biz_kind", "business", "contact_person", "phone", "src_page", "notes"] : isM() ? ["business", "contact_person", "phone", "meeting_date", "follow_up", "notes"] : cat === "client" ? ["business", "contact_person", "phone", "project", "deal_value", "notes"] : ["business", "contact_person", "phone", "follow_up", "notes"]; }
   var LABEL = { business: "Business", contact_person: "Contact person", phone: "Phone", meeting_at: "Meeting (day / time)", meeting_date: "Meeting", biz_kind: "What it is", src_page: "PDF page", follow_up: "Next call", project: "Project", deal_value: "Deal (EGP)", notes: "Notes" };
   function isoDay(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
   function todayISO() { return isoDay(new Date()); }
@@ -666,7 +672,8 @@ var CALL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
   function inView(r) {
     if (cat === "test") return r.stage === "test";
     if (r.stage === "test") return false;
-    if (cat === "today") return r.stage !== "client" && r.follow_up && r.follow_up <= todayISO();
+    if (cat === "today") return isTodayRow(r);
+    if (cat === "tomorrow") return isTmrRow(r);
     if (isM()) return r.stage === "meeting" && (r.category || "car") === mcat();
     if (cat === "client") return r.stage === "client";
     if (r.stage === "meeting" || r.stage === "client") return false;
@@ -677,16 +684,17 @@ var CALL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
   function renderSheet() {
     var C = cols(), q = $("#sq").value.trim().toLowerCase();
     $("#sheetHead").innerHTML = '<tr><th class="rn">#</th><th style="width:118px">Type</th>' + C.map(function (c) { return c === "follow_up" ? '<th class="h-follow_up"><button class="fusort' + (fuSort ? " on" : "") + '" id="fuSortBtn" title="Sort by next call">' + LABEL[c] + (fuSort ? " \u2191" : " \u21c5") + "</button></th>" : '<th class="h-' + c + '">' + LABEL[c] + "</th>"; }).join("") + '<th style="width:285px"></th></tr>';
-    var due = rows.filter(function (r) { return r.stage !== "client" && r.follow_up && r.follow_up <= todayISO(); }).length;
+    var due = rows.filter(isTodayRow).length;
     $("#todayBadge").textContent = due; $("#todayBadge").classList.toggle("hide", !due);
     var pool = rows.filter(inView);
     if (isM()) pool.sort(function (a, b) { var x = (a.meeting_date || "9999") + (a.meeting_time || "99:99"), y = (b.meeting_date || "9999") + (b.meeting_time || "99:99"); return x < y ? -1 : x > y ? 1 : 0; });
-    else if (cat === "today" || (fuSort && C.indexOf("follow_up") > -1)) pool.sort(function (a, b) { var x = (a.follow_up || "9999") + (a.follow_time || "99:99"), y = (b.follow_up || "9999") + (b.follow_time || "99:99"); return x < y ? -1 : x > y ? 1 : 0; });
+    else if (cat === "today") pool.sort(function (a, b) { var x = todayKey(a), y = todayKey(b); return x < y ? -1 : x > y ? 1 : 0; });
+    else if ((fuSort && C.indexOf("follow_up") > -1)) pool.sort(function (a, b) { var x = (a.follow_up || "9999") + (a.follow_time || "99:99"), y = (b.follow_up || "9999") + (b.follow_time || "99:99"); return x < y ? -1 : x > y ? 1 : 0; });
     var list = pool.filter(function (r) { return !q || C.map(function (c) { return r[c] || ""; }).join(" ").toLowerCase().indexOf(q) > -1; });
     $("#scount").textContent = list.length + " of " + pool.length;
     var span = C.length + 3;
     if (!list.length) {
-      var msg = q ? "Nothing matches your search" : cat === "today" ? "No calls due today. Set \u201cNext call\u201d on any lead." : cat === "client" ? "No live clients yet. Press \u201c\u2192 Client\u201d on a meeting when you win it." : isM() ? "No meetings yet. Press \u201c\u2192 Meeting\u201d on any lead to move it here." : isH() ? "No hot leads yet. Press the flame on any lead." : cat === "test" ? "Nothing waiting for review." : "Empty. Press \u201c+ Add row\u201d to start.";
+      var msg = q ? "Nothing matches your search" : cat === "today" ? "Nothing for today. Calls (Next call) and meetings set for today show up here." : cat === "client" ? "No live clients yet. Press \u201c\u2192 Client\u201d on a meeting when you win it." : isM() ? "No meetings yet. Press \u201c\u2192 Meeting\u201d on any lead to move it here." : isH() ? "No hot leads yet. Press the flame on any lead." : cat === "test" ? "Nothing waiting for review." : "Empty. Press \u201c+ Add row\u201d to start.";
       $("#sheetBody").innerHTML = '<tr><td colspan="' + span + '" class="empty">' + msg + "</td></tr>"; return;
     }
     var rowHTML = function (r, n) {
@@ -708,6 +716,16 @@ var CALL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
         ' <button class="x" data-del="' + r.id + '" title="Delete row">\u00d7</button></td>';
       return '<tr data-id="' + r.id + '"><td class="rn">' + (n + 1) + "</td>" + sel + cells + acts + "</tr>";
     };
+    if (cat === "today" || cat === "tomorrow") {
+      var day = cat === "today" ? todayISO() : tmrISO();
+      var mt = list.filter(function (r) { return r.stage === "meeting" && r.meeting_date === day; }).sort(function (a, b) { return (a.meeting_time || "99:99") < (b.meeting_time || "99:99") ? -1 : 1; });
+      var cl = list.filter(function (r) { return r.follow_up && (cat === "today" ? r.follow_up <= day : r.follow_up === day); }).sort(function (a, b) { var x = (a.follow_up < day ? "0" : "1") + (a.follow_time || "99:99"), y = (b.follow_up < day ? "0" : "1") + (b.follow_time || "99:99"); return x < y ? -1 : x > y ? 1 : 0; });
+      var head = function (icon, title, n, empty) { return '<tr class="sec-row"><td colspan="' + span + '"><span class="sec-t">' + icon + " " + title + '</span><span class="sec-n">' + n + "</span>" + (n ? "" : '<span class="sec-e">' + empty + "</span>") + "</td></tr>"; };
+      var who = cat === "today" ? "today" : "tomorrow";
+      var h = head("\ud83d\udcc5", "Meetings " + who, mt.length, "No meetings " + who) + mt.map(function (r, i) { return rowHTML(r, i); }).join("") +
+              head("\ud83d\udcde", "Calls " + who, cl.length, "No calls " + who) + cl.map(function (r, i) { return rowHTML(r, i); }).join("");
+      sheetKey = ""; sheetList = []; $("#sheetBody").innerHTML = h; fitAll(); return;
+    }
     var key = cat + "|" + q, keep = key === sheetKey ? sheetShown : 0; sheetKey = key;
     sheetList = list; sheetRow = rowHTML; sheetShown = 0; sheetSpan = span;
     $("#sheetBody").innerHTML = ""; moreRows(Math.max(CHUNK, keep));
@@ -819,7 +837,7 @@ var CALL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
     var cell = document.querySelector('#sheetBody tr[data-id="' + r.data.id + '"] .cell:not(.sel)'); if (cell) { cell.focus(); cell.scrollIntoView({ block: "center" }); }
   });
   $("#sq").addEventListener("input", function () { clearTimeout(renderSheet.t); renderSheet.t = setTimeout(renderSheet, 160); });
-  function LBLf(c) { return CAT[c] ? "Leads" : /^hot_/.test(c) ? "Hot" : "Meeting plans"; }
+  function LBLf(c) { return c === "today" ? "Today" : c === "tomorrow" ? "Tomorrow" : CAT[c] ? "Leads" : /^hot_/.test(c) ? "Hot" : "Meeting plans"; }
   function closeDD() { document.querySelectorAll("#catChips .ddmenu").forEach(function (m) { m.classList.add("hide"); }); }
   $("#catChips").addEventListener("click", function (e) {
     var db = e.target.closest(".ddbtn");
